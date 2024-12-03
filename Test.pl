@@ -203,7 +203,7 @@ min(A, B, B) :- A >= B.
 % getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
 % Game = [Turtle, Turtle, ...]
-% Turtle = (X, Y, D, N)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2'
+% Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Coordinates start at 1,1,1
 getGameImg(Game, Length, Height, Depth, GameImg) :-
     maplist(getBlock, Game, Blocks),
@@ -243,25 +243,40 @@ completeGameBlocks(Blocks, Depth, Length, Completed) :-
 
 
 % Converts a Turtle into a Block.
-% Turtle = (X, Y, D, N)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2'
+% Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Block = (X, Y, D, B)  | Y = Height, D = Depth, B = block image
-getBlock((X, Y, D, N), (X, Y, D, Block)) :- getCubeImg(N, Block).
+getBlock((X, Y, D, N, 1), (X, Y, D, Block)) :- getWhiteCubeImg(N, Block).
+getBlock((X, Y, D, N, 2), (X, Y, D, Block)) :- getBlackCubeImg(N, Block).
 
-% getCubeImg(N, Image)
+% getWhiteCubeImg(N, Image)
 % Gets the block image of the Turte N.
-getCubeImg(N, Img) :- getCubeImg(1, N, Img).
-/* Big cube */
-getCubeImg(1, N, ['       ____________'|Img]) :- getCubeImg(2, N, Img).
-getCubeImg(2, N, ['     /            /|'|Img]) :- getCubeImg(3, N, Img).
-getCubeImg(3, N, [Str|Img]) :- atom_concat('   /     ', N, Partial), atom_concat(Partial, '      /  |', Str), getCubeImg(4, N, Img).
-getCubeImg(4, N, [' /___________ /    |'|Img]) :- getCubeImg(5, N, Img).
-getCubeImg(5, N, ['|            |     |'|Img]) :- getCubeImg(6, N, Img).
-getCubeImg(6, N, [Str|Img]) :- atom_concat('|            |  ', N, Partial), atom_concat(Partial, '  |', Str), getCubeImg(7, N, Img).
-getCubeImg(7, N, ['|            |     |'|Img]) :- getCubeImg(8, N, Img).
-getCubeImg(8, N, [Str|Img]) :- atom_concat('|     ', N, Partial), atom_concat(Partial, '      |     |', Str), getCubeImg(9, N, Img).
-getCubeImg(9, N, ['|            |    /'|Img]) :- getCubeImg(10, N, Img).
-getCubeImg(10, N, ['|            |  /'|Img]) :- getCubeImg(11, N, Img).
-getCubeImg(11, _, ['|____________|/']).
+getWhiteCubeImg(N, Img) :- getWhiteCubeImg(1, N, Img).
+getWhiteCubeImg(1, N, ['       ____________'|Img]) :- getWhiteCubeImg(2, N, Img).
+getWhiteCubeImg(2, N, ['     /            /|'|Img]) :- getWhiteCubeImg(3, N, Img).
+getWhiteCubeImg(3, N, [Str|Img]) :- atom_concat('   /     ', N, Partial), atom_concat(Partial, '      /  |', Str), getWhiteCubeImg(4, N, Img).
+getWhiteCubeImg(4, N, [' /___________ /    |'|Img]) :- getWhiteCubeImg(5, N, Img).
+getWhiteCubeImg(5, N, ['|            |     |'|Img]) :- getWhiteCubeImg(6, N, Img).
+getWhiteCubeImg(6, N, [Str|Img]) :- atom_concat('|            |  ', N, Partial), atom_concat(Partial, '  |', Str), getWhiteCubeImg(7, N, Img).
+getWhiteCubeImg(7, N, ['|            |     |'|Img]) :- getWhiteCubeImg(8, N, Img).
+getWhiteCubeImg(8, N, [Str|Img]) :- atom_concat('|     ', N, Partial), atom_concat(Partial, '      |     |', Str), getWhiteCubeImg(9, N, Img).
+getWhiteCubeImg(9, N, ['|            |    /'|Img]) :- getWhiteCubeImg(10, N, Img).
+getWhiteCubeImg(10, N, ['|            |  /'|Img]) :- getWhiteCubeImg(11, N, Img).
+getWhiteCubeImg(11, _, ['|____________|/']).
+
+% getBlackCubeImg(N, Image)
+% Gets the block image of the Turte N.
+getBlackCubeImg(N, Img) :- getBlackCubeImg(1, N, Img).
+getBlackCubeImg(1, N, ['       ____________'|Img]) :- getBlackCubeImg(2, N, Img).
+getBlackCubeImg(2, N, ['     /            /|'|Img]) :- getBlackCubeImg(3, N, Img).
+getBlackCubeImg(3, N, [Str|Img]) :- atom_concat('   / * * ', N, Partial), atom_concat(Partial, ' * *  /**|', Str), getBlackCubeImg(4, N, Img).
+getBlackCubeImg(4, N, [' /___________ /** *|'|Img]) :- getBlackCubeImg(5, N, Img).
+getBlackCubeImg(5, N, ['|            |*   *|'|Img]) :- getBlackCubeImg(6, N, Img).
+getBlackCubeImg(6, N, [Str|Img]) :- atom_concat('| *********  |* ', N, Partial), atom_concat(Partial, ' *|', Str), getBlackCubeImg(7, N, Img).
+getBlackCubeImg(7, N, ['| *       *  |*   *|'|Img]) :- getBlackCubeImg(8, N, Img).
+getBlackCubeImg(8, N, [Str|Img]) :- atom_concat('| *   ', N, Partial), atom_concat(Partial, '   *  |*   *|', Str), getBlackCubeImg(9, N, Img).
+getBlackCubeImg(9, N, ['| *       *  |* **/'|Img]) :- getBlackCubeImg(10, N, Img).
+getBlackCubeImg(10, N, ['| *********  |**/'|Img]) :- getBlackCubeImg(11, N, Img).
+getBlackCubeImg(11, _, ['|____________|/']).
 
 % getGrounImg(Image)
 % Gets the ground image.
