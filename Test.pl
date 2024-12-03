@@ -80,10 +80,10 @@ merge_lists_until_first_char(L1, [], L1).
 merge_lists_until_first_char([H1 | T1], [H2 | T2], [H2 | Merged]) :-
     H1 = ' ',
     merge_lists_until_first_char(T1, T2, Merged).
-merge_lists_until_first_char([H1 | T1], [H2 | T2], [H2 | T1]) :-
+merge_lists_until_first_char([H1 | T1], [H2 | _], [H2 | T1]) :-
     H1 = '_',
     H2 = '/'.
-merge_lists_until_first_char([H1 | T1], [H2 | T2], [H1 | T1]).
+merge_lists_until_first_char([H1 | T1], [_|_], [H1 | T1]).
 
 % overlap(Img1, Img2, OffsteX, OffsteY, Merged)
 /*  Overlap two "images",
@@ -137,7 +137,7 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
     then from low to high height,
     then from low to high X.
 */
-pivoting(H, [], [], []).
+pivoting(_, [], [], []).
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G).
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G).
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G).
@@ -200,15 +200,46 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], (XR, YR, DR, Img)) :-
 min(A, B, A) :- A < B.
 min(A, B, B) :- A >= B.
 
-% getGameImg(Game, _, _, _, Game Image)
+% getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
 % Game = [Turtle, Turtle, ...]
 % Turtle = (X, Y, D, N)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2'
-getGameImg(Game, Depth, Height, Length, GameImg) :-
+% Coordinates start at 1,1,1
+getGameImg(Game, Length, Height, Depth, GameImg) :-
     maplist(getBlock, Game, Blocks),
-    quickSortGame(Blocks, Sorted),
+    completeGameBlocks(Blocks, Depth, Length, CompletedBlocks),
+    quickSortGame(CompletedBlocks, Sorted),
     reverse(Sorted, R),
     computeGameImg(R, (_, _, _, GameImg)).
+
+
+% Define between/3
+between(Low, High, Low) :-
+    Low =< High.
+between(Low, High, Value) :-
+    Low < High,
+    Next is Low + 1,
+    between(Next, High, Value).
+
+% Generate the list of coordinates of Y (height) = 0, X and D starting at 1
+generate_coords(XMax, DMax, Coords) :-
+    findall((X, 1, D),
+            (between(1, XMax, X), between(1, DMax, D)),
+            Coords).
+
+% completeGameBlocks(Blocks, Depth, Length, Completed)
+% Adds the ground blocks images to the Blocks list to draw.
+% Blocks = [Block, Block, ...]
+% Block = (X, Y, D, B)  | Y = Height, D = Depth, B = block image
+% Coordinates start at 1,1,1
+completeGameBlocks(Blocks, Depth, Length, Completed) :-
+    generate_coords(Length, Depth, Coords),
+    getGrounImg(Img),
+    findall((X, Y, D, Img),
+            (member((X, Y, D), Coords),
+             \+ member((X, Y, D, _), Blocks)),
+            Ground),
+    append(Blocks, Ground, Completed).
 
 
 % Converts a Turtle into a Block.
@@ -230,7 +261,15 @@ getCubeImg(7, N, ['|            |     |'|Img]) :- getCubeImg(8, N, Img).
 getCubeImg(8, N, [Str|Img]) :- atom_concat('|     ', N, Partial), atom_concat(Partial, '      |     |', Str), getCubeImg(9, N, Img).
 getCubeImg(9, N, ['|            |    /'|Img]) :- getCubeImg(10, N, Img).
 getCubeImg(10, N, ['|            |  /'|Img]) :- getCubeImg(11, N, Img).
-getCubeImg(11, N, ['|____________|/']).
+getCubeImg(11, _, ['|____________|/']).
+
+% getGrounImg(Image)
+% Gets the ground image.
+getGrounImg(Img) :- getGrounImg(1, Img).
+getGrounImg(1, ['       ____________'|Img]) :- getGrounImg(2, Img).
+getGrounImg(2, ['     /            /'|Img]) :- getGrounImg(3, Img).
+getGrounImg(3, ['   /            /'|Img]) :- getGrounImg(4, Img).
+getGrounImg(4, [' /___________ /']).
 
 /*
 
