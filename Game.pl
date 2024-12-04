@@ -8,15 +8,20 @@ initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
 
 %GameConfig = (GameType, Length, Height, Depth)
 %GameState = (Game, GameImg, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)
-initial_state((_,Length,Height,Depth), GameState):- Game = [],
-                                                    getGameImg(Game, Length, Height, Depth, GameImg),
+initial_state((_,Length,Height,Depth), GameState):- getGameImg([], Length, Height, Depth, GameImg),
                                                     CurrentPlayer = 1,
                                                     initial_pieces(PlayerOneAvailablePieces),
                                                     initial_pieces(PlayerTwoAvailablePieces),
                                                     PlayerOneScore = 0,
-                                                    PlayerTwoScore = 0,
+                                                    PlayerTwoScore = 5,
                                                     GameState = (Game, GameImg, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore). 
-                                                    
-play :- GameConfig = (_,2,1,4),
-        initial_state(GameConfig, (Game, GameImg, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-        drawImage(GameImg).
+%game_over(+GameState, -Winner).
+game_over((_, _, _, _, _, PlayerOneScore, PlayerTwoScore), 1):- PlayerOneScore > 2.
+game_over((_, _, _, _, _, PlayerOneScore, PlayerTwoScore), 2):- PlayerTwoScore > 2.                                   
+play :- GameConfig = ('H/H',2,1,4),
+            initial_state(GameConfig, GameState),
+    ( game_over(GameState, Winner) ->
+        ( write('Game over. Winner: '), write(Winner), nl )
+    ; write('Game continues.'), nl
+    ).
+    
