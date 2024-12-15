@@ -21,8 +21,6 @@ game_over((_,_, _, _, _, _, _, PlayerTwoScore), 2):- PlayerTwoScore > 2.
 display_game((Game,Length,Depth,_,_,_,_,_)):- getGameImg(Game, Length, _, Depth, GameImg),
                                               drawImage(GameImg).
 
-%valid_moves(+GameState, -ListOfMoves).
-
 /* turtles_stack_weight(+Game,+X,+Z,-Weight)
 * Returns the sum of the weights of a given position in the board
 */
@@ -109,10 +107,17 @@ valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAc
  */
 valid_place_pieces(_, _, _, [], []).  % Base case: If there are no more pieces, return an empty list of moves.
 
-valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfAllMoves) :-
-    valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves),  % Compute valid moves for the current piece.
+valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfMoves) :-
+    valid_place_piece(Game, Length, CurrentPlayer, Piece, PieceListOfMoves),  % Compute valid moves for the current piece.
     valid_place_pieces(Game, Length, CurrentPlayer, PiecesT, RestOfMoves),  % Recur for the remaining pieces.
-    append(ListOfMoves, RestOfMoves, ListOfAllMoves).  % Combine the moves into a single list.
+    append(PieceListOfMoves, RestOfMoves, ListOfMoves).  % Combine the moves into a single list.
+
+%valid_moves(+GameState, -ListOfMoves).
+valid_moves((Game, Length, _, 1, PlayerOneAvailablePieces, _, _, _), ListOfMoves):-
+        valid_place_pieces(Game, Length, 1, PlayerOneAvailablePieces, ListOfMoves).
+
+valid_moves((Game, Length, _, 2, _, PlayerTwoAvailablePieces, _, _), ListOfMoves):-
+        valid_place_pieces(Game, Length, 2, PlayerTwoAvailablePieces, ListOfMoves).
 
 
 /*move_piece(+Game,+CurrentPlayer, +Move, -NewGame)
