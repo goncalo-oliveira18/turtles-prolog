@@ -97,6 +97,23 @@ valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAc
     Length1 is Length - 1,
     valid_place_piece(Game, Length1, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAcc).  % Continue checking the next position (Length - 1).
 
+/* valid_place_pieces(+Game, +Length, +CurrentPlayer, +Pieces, -ListOfAllMoves)
+ * Determines all valid moves for a list of pieces.
+ * 
+ * Parameters:
+ *  - Game: The current state of the board represented as a list of tuples (X, Y, Z, Piece, Player).
+ *  - Length: The current length of the board in one direction (X-coordinate).
+ *  - CurrentPlayer: The player who owns the pieces.
+ *  - Pieces: A list of pieces to be placed, each represented as a character (e.g., ['1', '2']).
+ *  - ListOfAllMoves: The output list containing all valid moves for the pieces.
+ */
+valid_place_pieces(_, _, _, [], []).  % Base case: If there are no more pieces, return an empty list of moves.
+
+valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfAllMoves) :-
+    valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves),  % Compute valid moves for the current piece.
+    valid_place_pieces(Game, Length, CurrentPlayer, PiecesT, RestOfMoves),  % Recur for the remaining pieces.
+    append(ListOfMoves, RestOfMoves, ListOfAllMoves).  % Combine the moves into a single list.
+
 
 /*move_piece(+Game,+CurrentPlayer, +Move, -NewGame)
 * Moves a piece that is already placed in the board
