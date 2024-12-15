@@ -22,9 +22,16 @@ display_game((Game,Length,Depth,_,_,_,_,_)):- getGameImg(Game, Length, _, Depth,
 
 %valid_moves(+GameState, -ListOfMoves).
 
+/*move_piece(+Game,+CurrentPlayer, +Move, -NewGame)
+* Moves a piece that is already placed in the board
+*/
 move_piece(Game, CurrentPlayer, (NewX,NewY,NewZ,Piece), NewGame):- append(Aux1, [(_,_,_,Piece,CurrentPlayer) | Aux2], Game),
                                                                    append(Aux1, Aux2, GameWithoutPiece),
                                                                    append(GameWithoutPiece, [(NewX,NewY,NewZ,Piece,CurrentPlayer)], NewGame).
+
+place_piece(Game, CurrentPlayer, PlayerAvailablePieces, (NewX,NewY,NewZ,Piece), NewGame, NewPlayerAvailablePieces):- append(Aux1, [Piece | Aux2], PlayerAvailablePieces),
+                                                                                                      append(Aux1, Aux2, NewPlayerAvailablePieces),
+                                                                                                      append(Game, [(NewX,NewY,NewZ,Piece,CurrentPlayer)], NewGame).
 
 %move(+GameState, +Move, -NewGameState).
 %Player 1 making the move
@@ -34,11 +41,28 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
         move_piece(Game,1,Move, NewGame),
         NewGameState = (NewGame,Length,Depth,2,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore).
 
+
+%Player 1 making the move
+%Piece isn't in the board yet
+move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), Move,NewGameState):-
+        %valid
+        place_piece(Game,1,PlayerOneAvailablePieces, Move, NewGame, NewPlayerAvailablePieces),
+        NewGameState = (NewGame,Length,Depth,2,NewPlayerAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore).
+
 %Player 2 making the move
+%Piece is already in the board
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), Move,NewGameState):-
         %valid
         move_piece(Game,2,Move, NewGame),
         NewGameState = (NewGame,Length,Depth,1,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore).
+
+%Player 2 making the move
+%Piece isn't in the board yet
+move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), Move,NewGameState):-
+        %valid
+        place_piece(Game,2,PlayerTwoAvailablePieces, Move, NewGame, NewPlayerAvailablePieces),
+        NewGameState = (NewGame,Length,Depth,1,PlayerOneAvailablePieces,NewPlayerAvailablePieces,PlayerOneScore,PlayerTwoScore).
+
 
 play :- GameConfig = ('H/H',2,4),
             initial_state(GameConfig, GameState),
