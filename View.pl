@@ -196,10 +196,6 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], (XR, YR, DR, Img)) :-
     min(D1, D2, DR),
     overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
-% min(Value1, Value2, minimum of the two values)
-min(A, B, A) :- A < B.
-min(A, B, B) :- A >= B.
-
 % getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
 % Game = [Turtle, Turtle, ...]
