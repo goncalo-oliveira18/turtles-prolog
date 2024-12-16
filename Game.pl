@@ -40,35 +40,35 @@ turtles_stack_weight([_ | PiecesT], X, Z, Weight, Acc):- turtles_stack_weight(Pi
  * If the position is already occupied and there are no turtles with weight greater than PieceWeight,
  * it returns height -1 (indicating the turtle can't move to that position).
  */
-turtles_position_top_weight(Game, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), Weight, Height) :-
-    turtles_position_top_weight(Game, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), 1000, 0, Weight, Height).
+turtles_position_top_weight(Game, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), Weight, Height, CurrentWeightAbove) :-
+    turtles_position_top_weight(Game, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), 1000, 0, 0, Weight, Height, CurrentWeightAbove).
 
 % Base case: When the list is empty, return the smallest weight and its corresponding height.
 % The stack is empty at this position, so it returns the current min weight and height (0 if empty).
-turtles_position_top_weight([], _, _, _, Weight, Height, Weight, Height) :- !.
+turtles_position_top_weight([], _, _, _, Weight, Height, CurrentWeightAbove, Weight, Height, CurrentWeightAbove) :- !.
 
 % Recursive case: Update weight and height if conditions are met.
 % If there is a turtle with weight greater than PieceWeight and smaller than the current minimum weight,
 % update Weight and Height accordingly.
-turtles_position_top_weight([(X, BoardPieceY, Z, BoardPiece, _) | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, _, Weight, Height) :-
+turtles_position_top_weight([(X, BoardPieceY, Z, BoardPiece, _) | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, _, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove) :-
     char_to_int(BoardPiece, BoardPieceWeight),
     char_to_int(Piece, PieceWeight),
     BoardPieceWeight > PieceWeight,                 % Turtle weight is greater than PieceWeight
     BoardPieceWeight < MinBiggerWeight,            % Turtle weight is smaller than current minimum weight
     !,
-    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), BoardPieceWeight, BoardPieceY, Weight, Height).
+    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), BoardPieceWeight, BoardPieceY, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove).
 
 % Recursive case: If there is already a turtle in the position and no turtle with weight greater than PieceWeight,
 % return height -1 as the position is occupied and the move can't be made.
-turtles_position_top_weight([(X, _, Z, _, _) | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, Weight, Height) :-
+turtles_position_top_weight([(X, _, Z, _, _) | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove) :-
     MinHeight == 0,
     !,  % If the position is occupied, check if the height is 0 (empty)
-    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, -1, Weight, Height).
+    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, -1,CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove).
 
 % Recursive case: Skip the current piece and continue the search if no conditions are met.
 % If the turtle does not meet the conditions, move to the next element in the list.
-turtles_position_top_weight([_ | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, Weight, Height) :-
-    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, Weight, Height).
+turtles_position_top_weight([_ | BoardPiecesT], X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove) :-
+    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlayer), MinBiggerWeight, MinHeight, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove).
 
 
 
@@ -91,7 +91,7 @@ valid_place_piece(_, 0, _, _, ListOfMoves, ListOfMoves):- !.
 
 % Recursive case: Check if the piece can be placed at the current position (Length, 1).
 valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAcc) :-
-    turtles_position_top_weight(Game, Length, 1, (0,0,0,Piece,CurrentPlayer), _, Height),  % Check the stack at (Length, 1). turtles_position_top_weight needs to be passed a Piece/5 to also check the weight above the turtle. As this turtle isn't in the board yet, we can pass its coordinates as (0,0,0), as the weight above it will always be zero
+    turtles_position_top_weight(Game, Length, 1, (0,0,0,Piece,CurrentPlayer), _, Height, _),  % Check the stack at (Length, 1). turtles_position_top_weight needs to be passed a Piece/5 to also check the weight above the turtle. As this turtle isn't in the board yet, we can pass its coordinates as (0,0,0), as the weight above it will always be zero
     Length1 is Length - 1,
     Height >= 0,  % Ensure the position is valid (Height >= 0 indicates it's a valid placement).
     !,
@@ -159,7 +159,7 @@ valid_candidate_move(Game, Length, Depth, (X, Y, Z, Piece, CurrentPlayer), (NewX
         (NewZ is Z + 1, NewZ =< Depth, NewX = X)  % Move forward.
     ),
     % Validate the new position using `turtles_position_top_weight`.
-    turtles_position_top_weight(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, Height),
+    turtles_position_top_weight(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, Height, _),
     Height >= 0,  % Ensure the new position is valid.
     NewHeight is Height + 1.  % Determine the new height.
 
