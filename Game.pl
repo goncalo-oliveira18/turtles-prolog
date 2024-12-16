@@ -33,6 +33,14 @@ turtles_stack_weight([(X,_,Z,Piece,_) | PiecesT], X, Z, Weight, Acc):-  char_to_
 
 turtles_stack_weight([_ | PiecesT], X, Z, Weight, Acc):- turtles_stack_weight(PiecesT, X, Z, Weight, Acc).
 
+/* turtles_position_top_weight(+Game, +X, +Z, +PieceWeight, -Weight, -Height)
+ * Returns the weight and height of the turtle with the smallest weight that is greater than the PieceWeight,
+ * in a given stack from a position in the board. If the position is empty, the function returns height 0.
+ * If the position is already occupied and there are no turtles with weight greater than PieceWeight,
+ * it returns height -1 (indicating the turtle can't move to that position).
+ */
+turtles_position_top_weight(Game, X, Z, PieceWeight, Weight, Height) :-
+    turtles_position_top_weight(Game, X, Z, PieceWeight, 1000, 0, Weight, Height).
 
 % Base case: When the list is empty, return the smallest weight and its corresponding height.
 % The stack is empty at this position, so it returns the current min weight and height (0 if empty).
@@ -111,6 +119,48 @@ valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfMoves) 
     valid_place_piece(Game, Length, CurrentPlayer, Piece, PieceListOfMoves),  % Compute valid moves for the current piece.
     valid_place_pieces(Game, Length, CurrentPlayer, PiecesT, RestOfMoves),  % Recur for the remaining pieces.
     append(PieceListOfMoves, RestOfMoves, ListOfMoves).  % Combine the moves into a single list.
+
+
+
+/* valid_move_piece(+Game, +Length, +Depth, +CurrentPlayer, +Piece, -ListOfMoves)
+ * Finds all valid moves for a piece already on the board.
+ * The piece can move forward, backward, left, or right.
+ *
+ * Parameters:
+ *  - Game: Current state of the board.
+ *  - Length: Width of the board (X-axis limit).
+ *  - Depth: Depth of the board (Z-axis limit).
+ *  - CurrentPlayer: The player who owns the piece.
+ *  - Piece: The piece to move, represented as a tuple (X, Y, Z, PieceChar, CurrentPlayer).
+ *  - ListOfMoves: The resulting list of valid moves for the piece.
+ */
+valid_move_piece(Game, Length, Depth, CurrentPlayer, (X, _, Z, Piece, CurrentPlayer), ListOfMoves) :-
+    char_to_int(Piece, PieceWeight),  % Convert the piece character to its weight (integer).
+    findall(
+        Move,
+        (
+            % Generate candidate moves and validate them.
+            valid_candidate_move(Game, Length, Depth, X, Z, PieceWeight, Piece, CurrentPlayer, Move)
+        ),
+        ListOfMoves  % Collect all valid moves.
+    ).
+
+/* valid_candidate_move(+Game, +Length, +Depth, +X, +Z, +PieceWeight, +Piece, +CurrentPlayer, -Move)
+ * Helper predicate to generate and validate individual moves.
+ */
+valid_candidate_move(Game, Length, Depth, X, Z, PieceWeight, Piece, CurrentPlayer, (NewX, NewHeight, NewZ, Piece, CurrentPlayer)) :-
+    % Generate candidate positions: move left, right, backward, or forward.
+    (
+        (NewX is X - 1, NewX > 0, NewZ = Z);  % Move left.
+        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right.
+        (NewZ is Z - 1, NewZ > 0, NewX = X);  % Move backward.
+        (NewZ is Z + 1, NewZ =< Depth, NewX = X)  % Move forward.
+    ),
+    % Validate the new position using `turtles_position_top_weight`.
+    turtles_position_top_weight(Game, NewX, NewZ, PieceWeight, _, Height),
+    Height >= 0,  % Ensure the new position is valid.
+    NewHeight is Height + 1.  % Determine the new height.
+
 
 %valid_moves(+GameState, -ListOfMoves).
 valid_moves((Game, Length, _, 1, PlayerOneAvailablePieces, _, _, _), ListOfMoves):-
