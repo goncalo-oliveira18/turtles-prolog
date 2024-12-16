@@ -47,6 +47,14 @@ turtles_position_top_weight(Game, X, Z, (PieceX,PieceY,PieceZ,Piece,CurrentPlaye
 % The stack is empty at this position, so it returns the current min weight and height (0 if empty).
 turtles_position_top_weight([], _, _, _, Weight, Height, CurrentWeightAbove, Weight, Height, CurrentWeightAbove) :- !.
 
+turtles_position_top_weight([(PieceX,_,PieceZ,BoardPiece,_) | BoardPiecesT], X, Z, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), MinBiggerWeight, MinHeight, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove):-
+    char_to_int(BoardPiece, BoardPieceWeight),
+    char_to_int(Piece, PieceWeight),
+    BoardPieceWeight < PieceWeight,
+    NewCurrentWeightAboveAcc is CurrentWeightAboveAcc + BoardPieceWeight,
+    turtles_position_top_weight(BoardPiecesT, X, Z, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), MinBiggerWeight, MinHeight, NewCurrentWeightAboveAcc, Weight, Height, CurrentWeightAbove).
+
+
 % Recursive case: Update weight and height if conditions are met.
 % If there is a turtle with weight greater than PieceWeight and smaller than the current minimum weight,
 % update Weight and Height accordingly.
