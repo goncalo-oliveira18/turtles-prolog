@@ -12,7 +12,8 @@ initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
 initial_state((_,Length,Depth), GameState):- CurrentPlayer = 2,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0). 
+                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).
+                                             GameState = ([(1,1,4,'4',1),(1,2,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
 %game_over(+GameState, -Winner).
 game_over((_,_, _, _, _, _, PlayerOneScore, _), 1):- PlayerOneScore > 2.
 game_over((_,_, _, _, _, _, _, PlayerTwoScore), 2):- PlayerTwoScore > 2.    
@@ -113,12 +114,14 @@ valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAc
  *  - Pieces: A list of pieces to be placed, each represented as a character (e.g., ['1', '2']).
  *  - ListOfAllMoves: The output list containing all valid moves for the pieces.
  */
-valid_place_pieces(_, _, _, [], []).  % Base case: If there are no more pieces, return an empty list of moves.
+valid_place_pieces(Game, Length, CurrentPlayer, Pieces, ListOfMoves):- valid_place_pieces(Game, Length, CurrentPlayer, Pieces, ListOfMoves, []).
 
-valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfMoves) :-
+valid_place_pieces(_, _, _, [], ListOfMoves, ListOfMoves).  % Base case: If there are no more pieces, return an empty list of moves.
+
+valid_place_pieces(Game, Length, CurrentPlayer, [Piece | PiecesT], ListOfMoves, ListOfMovesAcc) :-
     valid_place_piece(Game, Length, CurrentPlayer, Piece, PieceListOfMoves),  % Compute valid moves for the current piece.
-    valid_place_pieces(Game, Length, CurrentPlayer, PiecesT, RestOfMoves),  % Recur for the remaining pieces.
-    append(PieceListOfMoves, RestOfMoves, ListOfMoves).  % Combine the moves into a single list.
+    append(ListOfMovesAcc, PieceListOfMoves, NewListOfMovesAcc),
+    valid_place_pieces(Game, Length, CurrentPlayer, PiecesT, ListOfMoves, NewListOfMovesAcc).  % Recur for the remaining pieces.
 
 
 
@@ -160,6 +163,41 @@ valid_candidate_move(Game, Length, Depth, X, Z, PieceWeight, Piece, CurrentPlaye
     turtles_position_top_weight(Game, NewX, NewZ, PieceWeight, _, Height),
     Height >= 0,  % Ensure the new position is valid.
     NewHeight is Height + 1.  % Determine the new height.
+
+% Main predicate to retrieve all valid moves for all pieces of the current player that are already in play.
+% - Game: Current state of the board, represented as a list of tuples (X, Y, Z, Piece, Player).
+% - Length: Width of the board (X-axis limit).
+% - Depth: Depth of the board (Z-axis limit).
+% - CurrentPlayer: The player whose pieces are being checked for valid moves.
+% - ListOfMoves: The final output list containing all valid moves for the current player's pieces.
+valid_move_pieces(Game, Game, Length, Depth, CurrentPlayer, ListOfMoves) :-
+    % Initialize the accumulator as an empty list.
+    valid_move_pieces(Game, Game, Length, Depth, CurrentPlayer, ListOfMoves, []).
+
+% Base case: If there are no more pieces to process (empty list of pieces), return the accumulated list of moves.
+% - ListOfMovesAcc: The accumulated list of valid moves so far.
+% - ListOfMoves: The final output list (same as ListOfMovesAcc when there are no more pieces).
+valid_move_pieces(_, [], _, _, _, ListOfMoves, ListOfMoves).
+
+% Recursive case 1: Process a piece owned by the CurrentPlayer.
+% - (X, Y, Z, Piece, CurrentPlayer): Represents a piece on the board belonging to CurrentPlayer.
+% - PiecesT: The tail of the list of pieces (remaining pieces to process).
+% - PieceListOfMoves: List of valid moves for the current piece.
+% - NewListOfMovesAcc: Updated accumulator with the valid moves for the current piece added.
+valid_move_pieces(Game, [(X, Y, Z, Piece, CurrentPlayer) | PiecesT], Length, Depth, CurrentPlayer, ListOfMoves, ListOfMovesAcc) :-
+    % Retrieve the valid moves for the current piece.
+    valid_move_piece(Game, Length, Depth, CurrentPlayer, (X, Y, Z, Piece, CurrentPlayer), PieceListOfMoves),
+    % Append the valid moves for this piece to the accumulator.
+    append(ListOfMovesAcc, PieceListOfMoves, NewListOfMovesAcc),
+    % Recur with the rest of the pieces.
+    valid_move_pieces(Game, PiecesT, Length, Depth, CurrentPlayer, ListOfMoves, NewListOfMovesAcc).
+
+% Recursive case 2: Skip a piece that does not belong to the CurrentPlayer.
+% - [_ | PiecesT]: Skip the current piece and process the remaining pieces.
+% - ListOfMovesAcc remains unchanged.
+valid_move_pieces(Game, [_ | PiecesT], Length, Depth, CurrentPlayer, ListOfMoves, ListOfMovesAcc) :-
+    % Recur with the rest of the pieces, ignoring the current one.
+    valid_move_pieces(Game, PiecesT, Length, Depth, CurrentPlayer, ListOfMoves, ListOfMovesAcc).
 
 
 %valid_moves(+GameState, -ListOfMoves).
