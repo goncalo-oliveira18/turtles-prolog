@@ -16,9 +16,10 @@ initial_state_2((_,Length,Depth), GameState):- CurrentPlayer = 2,
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
-print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces) :-
+print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle) :-
     format("Evaluation of the Move:~n", []),
     format(" - Moving Turtle: ~w~n", [MovingTurtle]),
+    format(" - Turtle Found: ~w~n", [FoundTurtle]),
     format(" - Target Position: (X: ~w, Z: ~w)~n", [TargetX, TargetZ]),
     format(" - Target Weight: ~w~n", [TargetWeight]),
     format(" - Landing Height: ~w~n", [LandingHeight]),
@@ -34,5 +35,28 @@ test_evaluate_valid_move :-
     MovingTurtle = (1, 1, 3, '5', 2), % Define the turtle being moved
     TargetX = 2, % Define the target X position
     TargetZ = 3, % Define the target Z position
-    evaluate_valid_move(Game, TargetX, TargetZ, MovingTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces),
-    print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+    evaluate_valid_move(Game, TargetX, TargetZ, MovingTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle),
+    print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
+
+
+% print_valid_moves/1
+% Displays all possible moves in a user-friendly way.
+% Parameters:
+% - MovesList: List of moves to display.
+print_valid_moves([]) :-
+    format("No valid moves available.~n").
+print_valid_moves([Move | Rest]) :-
+    Move = (X, Y, Z, Piece, Player)-(NewX, NewHeight, NewZ, Piece, Player),
+    format("Player ~w can move turtle ~w from (X: ~w, Y: ~w, Z: ~w) to (X: ~w, Height: ~w, Z: ~w).~n",
+           [Player, Piece, X, Y, Z, NewX, NewHeight, NewZ]),
+    print_valid_moves(Rest).
+
+test_valid_moves :-
+    % Initialize game configuration
+    GameConfig = ('H/H', 2, 4),
+    initial_state_2(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+   
+    % Find all possible moves for the current player
+    valid_moves((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), ListOfMoves),
+    % Display the moves
+    print_valid_moves(ListOfMoves).
