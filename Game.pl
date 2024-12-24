@@ -13,7 +13,7 @@ initial_state((_,Length,Depth), GameState):- CurrentPlayer = 2,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).
-                                             GameState = ([(1,1,4,'4',1),(1,3,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,2,4,'3',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
+                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
 %game_over(+GameState, -Winner).
 game_over((_,_, _, _, _, _, PlayerOneScore, _), 1):- PlayerOneScore > 2.
 game_over((_,_, _, _, _, _, _, PlayerTwoScore), 2):- PlayerTwoScore > 2.    
@@ -52,13 +52,13 @@ turtles_stack_weight([_ | PiecesT], X, Z, Weight, Acc):- turtles_stack_weight(Pi
  * - Height: Height at the target position where the moving turtle can land (0 if empty, -1 if invalid).
  * - CurrentWeightAbove: Total weight of turtles above the moving turtle in its original stack.
  */
-turtles_position_top_weight(Game, X, Z, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), Weight, Height, CurrentWeightAbove) :-
+turtles_position_top_weight(Game, X, Z, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), Weight, Height, CurrentWeightAbove, CurrentPiecesAbove, PieceAbovePivot) :-
     turtles_position_top_weight(Game, X, Z, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), 1000, 0, 0, Weight, Height, CurrentWeightAbove).
 
 % Base case: The end of the board list has been reached.
 % - If no conditions have been met, return the current minimum weight and height.
 % - CurrentWeightAboveAcc is returned as CurrentWeightAbove.
-turtles_position_top_weight([], _, _, _, Weight, Height, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAboveAcc) :- !.
+turtles_position_top_weight([], _, _, _, Weight, Height, CurrentWeightAboveAcc, Weight, Height, CurrentWeightAboveAcc).
 
 % Case 1: The current turtle in the stack has a weight smaller than the moving turtle's weight.
 % - Update the accumulated weight of turtles above the moving turtle at its original position.
@@ -110,7 +110,7 @@ valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves) :-
     valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, []).  % Initialize accumulator.
 
 % Base case: If there are no more positions (Length = 0), return the accumulated list of moves.
-valid_place_piece(_, 0, _, _, ListOfMoves, ListOfMoves):- !.
+valid_place_piece(_, 0, _, _, ListOfMoves, ListOfMoves).
 
 % Recursive case: Check if the piece can be placed at the current position (Length, 1).
 valid_place_piece(Game, Length, CurrentPlayer, Piece, ListOfMoves, ListOfMovesAcc) :-
@@ -173,7 +173,7 @@ valid_move_piece(Game, Length, Depth, CurrentPlayer, (X, Y, Z, Piece, CurrentPla
 /* valid_candidate_move(+Game, +Length, +Depth, +X, +Z, +PieceWeight, +Piece, +CurrentPlayer, -Move)
  * Helper predicate to generate and validate individual moves.
  */
-valid_candidate_move(Game, Length, Depth, (X, Y, Z, Piece, CurrentPlayer), (NewX, NewHeight, NewZ, Piece, CurrentPlayer)) :-
+move(Game, Length, Depth, (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer)) :-
     % Generate candidate positions: move left, right, backward, or forward.
     (
         (NewX is X - 1, NewX > 0, NewZ = Z);  % Move left.
@@ -279,3 +279,61 @@ play :- GameConfig = ('H/H',2,4),
        % move(GameState, (2,1,4,'3'),NewGameState),
         display_game(GameState).
     
+
+
+% evaluate_valid_move/9
+% Main function to determine the validity of a turtle's move based on the game rules.
+%
+% Parameters:
+% - Game: Current state of the board as a list of tuples (X, Y, Z, Piece, Player).
+% - TargetX, TargetZ: Coordinates of the target position where the turtle is moving.
+% - MovingTurtle: The turtle to move, represented as a tuple (PieceX, PieceY, PieceZ, PieceChar, CurrentPlayer).
+% - TargetWeight: The smallest weight greater than the moving turtle's weight at the target position 
+%   (or 1000 if no such turtle exists, indicating the move is unrestricted by weight).
+% - LandingHeight: The height at the target position where the moving turtle can land (0 if empty, -1 if invalid).
+% - StackWeightAbove: The total weight of turtles stacked above the moving turtle in its original stack.
+% - StackPiecesAbove: List of all turtles above the moving turtle in its original stack 
+% - TargetStackPieces: The list of turtles in the target stack
+%
+% Recursively updates values for TargetWeight, LandingHeight, and StackWeightAbove during move evaluation.
+
+evaluate_valid_move(Game, TargetX, TargetZ, (PieceX, PieceY, PieceZ, PieceChar, CurrentPlayer), TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces) :-
+    evaluate_valid_move(Game, TargetX, TargetZ, (PieceX, PieceY, PieceZ, PieceChar, CurrentPlayer), 1000, 0, 0, [], [], TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+
+% Base case: The end of the board list has been reached.
+% - Finalize the values for TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, and TargetStackPieces.
+evaluate_valid_move([], _, _, _, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+
+% Case 1: Current turtle in the stack has a weight smaller than the moving turtle's weight.
+% - Update the accumulated weight of turtles above the moving turtle at its original position.
+% - Add the current turtle to the list of StackPiecesAbove.
+evaluate_valid_move([(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer) | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces):-
+    char_to_int(BoardPiece, BoardPieceWeight),
+    char_to_int(Piece, PieceWeight),
+    BoardPieceWeight < PieceWeight,  % Current turtle has a smaller weight.
+    NewStackWeightAboveAcc is StackWeightAboveAcc + BoardPieceWeight, %Update weight above,
+    evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, NewStackWeightAboveAcc, [(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer) | StackPiecesAboveAcc], TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+
+% Case 2: Current turtle in the stack has a weight greater than the moving turtle's weight.
+% - Update TargetWeight and LandingHeight if the weight is smaller than the current TargetWeight.
+% - Add the current turtle to the TargetStackPieces.
+evaluate_valid_move([(TargetX, BoardPieceY, TargetZ, BoardPiece, BoardPiecePlayer) | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, _, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces):-
+    char_to_int(BoardPiece, BoardPieceWeight),
+    char_to_int(Piece, PieceWeight),
+    BoardPieceWeight > PieceWeight,  % Current turtle has a greater weight.
+    BoardPieceWeight < CurrentTargetWeight,  % Update if it is smaller than the current minimum.
+    !,
+    evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), BoardPieceWeight, BoardPieceY, StackWeightAboveAcc, StackPiecesAboveAcc, [(TargetX, BoardPieceY, TargetZ, BoardPiece, BoardPiecePlayer) | TargetStackPiecesAcc], TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+
+
+% Case 3: The target position is occupied but no valid move is possible.
+% - Add the current turtle to TargetStackPieces without updating weights.
+evaluate_valid_move([(TargetX,BoardPieceY, TargetZ, BoardPiece, BoardPiecePlayer)| BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces):-
+    !,
+    evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, [(TargetX, BoardPieceY, TargetZ, BoardPiece, BoardPiecePlayer) | TargetStackPiecesAcc], TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
+
+% Case 4: Skip the current turtle if it doesn't meet any conditions.
+% - Continue processing the rest of the board without updating the state.
+evaluate_valid_move([_ | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces):-
+    !,
+    evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces).
