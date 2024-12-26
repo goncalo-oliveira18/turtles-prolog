@@ -32,7 +32,7 @@ test_evaluate_valid_move :-
     GameConfig = ('H/H', 2, 4),
     initial_state_2(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-    MovingTurtle = (1, 2, 4, '4', 1), % Define the turtle being moved
+    MovingTurtle = (1, 3, 4, '3', 1), % Define the turtle being moved
     TargetX = 2, % Define the target X position
     TargetZ = 4, % Define the target Z position
     evaluate_valid_move(Game, TargetX, TargetZ, MovingTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle),
@@ -72,8 +72,8 @@ test_move :-
     initial_state_2(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     
     % Define a specific move
-    Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+    Move = (1, 3, 4, '3', CurrentPlayer)-(2, 1, 4, '3', CurrentPlayer),
+    
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), Move, NewGameState) ->
         % Display the result if the move is successful
