@@ -314,11 +314,13 @@ evaluate_valid_move([(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer)
     char_to_int(Piece, PieceWeight),
     BoardPieceWeight < PieceWeight,  % Current turtle has a smaller weight.
     NewStackWeightAboveAcc is StackWeightAboveAcc + BoardPieceWeight, %Update weight above,
+    !,
     evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, NewStackWeightAboveAcc, [(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer) | StackPiecesAboveAcc], TargetStackPiecesAcc, CurrentFoundTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
 % Case 2: Found turtle whose move is being evaluated
 evaluate_valid_move([BoardPiece | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, CurrentFoundTurtle ,TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle):-
     BoardPiece == (PieceX, PieceY, PieceZ, Piece, CurrentPlayer),
+    !,
     evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, 1, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
 % Case 3: Current turtle in the stack has a weight greater than the moving turtle's weight.
@@ -346,7 +348,6 @@ evaluate_valid_move([_ | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, Piece
     evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, CurrentFoundTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
 
-% Case when target position is empty
 % Case when target position is empty for Player 1
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
@@ -355,12 +356,20 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     member((X, Y, Z, Piece, 1), Game),
     % Ensure the move is within the board boundaries
     X > 0, Y > 0, X =< Length, Y =< Depth,
+    % Generate possible movement options
+    (
+        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
+        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
+        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
+        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
+    ),
     % Evaluate whether the move to the target position is valid
     evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), 1000, 0, 0, [], [],1),
     % Remove the turtle from its current position
     append(Aux1, [(X, Y, Z, Piece, 1) | Aux2], Game),
     % Add the turtle to the new position
     append([(NewX, NewHeight, NewZ, Piece, 1) | Aux1], Aux2, NewGame).
+    
 
 % Case when target position is empty for Player 2
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
@@ -370,8 +379,16 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     member((X, Y, Z, Piece, 2), Game),
     % Ensure the move is within the board boundaries
     X > 0, Y > 0, X =< Length, Y =< Depth,
+    % Generate possible movement options
+    (
+        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
+        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
+        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
+        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
+    ),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 2), 1000, 0, 0, [], [],1),
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle),
+    TargetWeight == 1000, LandingHeight == 0, StackWeightAbove == 0, StackPiecesAbove == [], TargetStackPieces == [], FoundTurtle == 1,
     % Remove the turtle from its current position
     append(Aux1, [(X, Y, Z, Piece, 2) | Aux2], Game),
     % Add the turtle to the new position

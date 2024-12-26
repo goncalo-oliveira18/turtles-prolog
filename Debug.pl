@@ -32,9 +32,9 @@ test_evaluate_valid_move :-
     GameConfig = ('H/H', 2, 4),
     initial_state_2(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-    MovingTurtle = (1, 1, 1, '2', 1), % Define the turtle being moved
+    MovingTurtle = (1, 2, 4, '4', 1), % Define the turtle being moved
     TargetX = 2, % Define the target X position
-    TargetZ = 1, % Define the target Z position
+    TargetZ = 4, % Define the target Z position
     evaluate_valid_move(Game, TargetX, TargetZ, MovingTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle),
     print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
@@ -57,6 +57,7 @@ test_valid_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
     initial_state_2(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     % Find all possible moves for the current player
     valid_moves((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), ListOfMoves),
     % Display the moves
