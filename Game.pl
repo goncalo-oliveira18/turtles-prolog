@@ -347,24 +347,36 @@ evaluate_valid_move([_ | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, Piece
 
 
 % Case when target position is empty
-move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
-    X > 0,
-    Y > 0,
-    X =< Length,
-    Y =< Depth,
-    evaluate_valid_move(Game, NewX, NewZ, (X,Y,Z,Piece,1), 1000, 0, [], [], []),
-    append(Aux1, [(_,_,_,Piece,1) | Aux2], Game),
-    append([(NewX,NewHeight, NewZ, Piece, 1) | Aux1], Aux2, NewGame).
-    
-move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), (X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
-    X > 0,
-    Y > 0,
-    X =< Length,
-    Y =< Depth,
-    evaluate_valid_move(Game, NewX, NewZ, (X,Y,Z,Piece,2), 1000, 0, [], [], [], 1),
-    append(Aux1, [(_,_,_,Piece,2) | Aux2], Game),
-    append([(NewX,NewHeight, NewZ, Piece, 2) | Aux1], Aux2, NewGame).
-    
+% Case when target position is empty for Player 1
+move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
+     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Z, Piece, 1), Game),
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), 1000, 0, 0, [], [],1),
+    % Remove the turtle from its current position
+    append(Aux1, [(X, Y, Z, Piece, 1) | Aux2], Game),
+    % Add the turtle to the new position
+    append([(NewX, NewHeight, NewZ, Piece, 1) | Aux1], Aux2, NewGame).
+
+% Case when target position is empty for Player 2
+move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
+     (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Z, Piece, 2), Game),
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 2), 1000, 0, 0, [], [],1),
+    % Remove the turtle from its current position
+    append(Aux1, [(X, Y, Z, Piece, 2) | Aux2], Game),
+    % Add the turtle to the new position
+    append([(NewX, NewHeight, NewZ, Piece, 2) | Aux1], Aux2, NewGame).
+
 % valid_moves/2
 % Finds all valid moves for the current player and saves them in a list.
 % Parameters:
