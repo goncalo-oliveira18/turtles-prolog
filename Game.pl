@@ -426,10 +426,10 @@ find_immediate_above([_ | Rest], Height, AbovePiece, SumWeightAcc, SumWeight) :-
 
 
 
-% Case when the piece is not yet on the board for Player 1
+% Case when the piece is not yet on the board for Player 1 and the desired position is empty
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
-     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+     (NewGame, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
     % Generate valid X positions
@@ -439,9 +439,40 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), 1000, 0, 0, [], [],0),
     NewHeight is 1,
     % Add the turtle to the new position
-    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | Game].
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | Game],
+    select(Piece, PlayerOneAvailablePieces, NewPlayerOneAvailablePieces).
 
-% Case when target position is empty for Player 1 but turtle has pieces above it
+% Case when the piece is not yet on the board for Player 1 but the desired position isn't empty
+move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
+     (NewGame, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    % Ensure the piece is available for Player 1 and not already placed on the board
+    member(Piece, PlayerOneAvailablePieces),
+    % Generate valid X positions
+    between(1, Length, NewX), % Generates values for NewX dynamically
+    NewZ is 1,
+
+    char_to_int(Piece, PieceWeight),
+
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, StackWeightAbove, _, TargetStackPieces, 0),
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove),
+    TargetStackWeightAbove < PieceWeight,
+    NewNextPieceX is NewX,
+    NewNextPieceZ is NewZ + 1,
+
+    move((Game, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+         (GameWithMovement, Length, Depth, _, _, _, _,_)),
+    % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
+    select(Piece, PlayerOneAvailablePieces, NewPlayerOneAvailablePieces).
+
+
+% Case when target position is empty for Player 1
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
      (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
@@ -466,6 +497,7 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | UpdatedGame], NewGame).
 
+% Case when target position isn't empty for Player 1
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
      (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
@@ -500,8 +532,53 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame).
 
+% Case when the piece is not yet on the board for Player 1 and the desired position is empty
+move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
+     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    % Ensure the piece is available for Player 2 and not already placed on the board
+    member(Piece, PlayerTwoAvailablePieces),
+    % Generate valid X positions
+    between(1, Length, NewX), % Generates values for NewX dynamically
+    NewZ is 1,
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), 1000, 0, 0, [], [],0),
+    NewHeight is 1,
+    % Add the turtle to the new position
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | Game],
+    select(Piece, PlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).
 
-% Case when target position is empty for Player 2 but turtle has pieces above it
+% Case when the piece is not yet on the board for Player 2 but the desired position isn't empty
+move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
+     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    % Ensure the piece is available for Player 2 and not already placed on the board
+    member(Piece, PlayerTwoAvailablePieces),
+    % Generate valid X positions
+    between(1, Length, NewX), % Generates values for NewX dynamically
+    NewZ is 1,
+
+    char_to_int(Piece, PieceWeight),
+
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, StackWeightAbove, _, TargetStackPieces, 0),
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove),
+    TargetStackWeightAbove < PieceWeight,
+    NewNextPieceX is NewX,
+    NewNextPieceZ is NewZ + 1,
+
+    move((Game, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+         (GameWithMovement, Length, Depth, _, _, _, _,_)),
+    % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
+    select(Piece, PlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).
+
+
+% Case when target position is empty for Player 2
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
       (X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
      (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
@@ -526,6 +603,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 2) | UpdatedGame], NewGame).
 
+% Case when target position isn't empty for Player 2
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
      (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-

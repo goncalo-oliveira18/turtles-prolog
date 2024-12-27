@@ -26,6 +26,12 @@ initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).
                                              GameState = ([(1,2,4,'4',1),(2,1,2,'2',2),(2,1,2,'1',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
 
+%Initial State 4
+initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 1,
+                                             initial_pieces(PlayerOneAvailablePieces),
+                                             initial_pieces(PlayerTwoAvailablePieces),
+                                             GameState = ([(1,1,1,'2',2), (2,1,1,'4',2), (2,2,1,'3',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
+
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
@@ -69,7 +75,7 @@ print_valid_moves([Move | Rest]) :-
 test_valid_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_0(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+    initial_state_4(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
     % Find all possible moves for the current player
     valid_moves((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), ListOfMoves),
@@ -77,23 +83,42 @@ test_valid_moves :-
     print_valid_moves(ListOfMoves).
 
 
+% print_move/1
+% Displays the new game state in a user-friendly way.
+% Parameters:
+% - GameState: The resulting game state after a move.
+print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
+    format("Game State After Move:~n", []),
+    format("Board: ~w~n", [Game]),
+    format("Board Dimensions - Length: ~w, Depth: ~w~n", [Length, Depth]),
+    format("Current Player: ~w~n", [CurrentPlayer]),
+    format("Player 1 Available Pieces: ~w~n", [PlayerOneAvailablePieces]),
+    format("Player 2 Available Pieces: ~w~n", [PlayerTwoAvailablePieces]),
+    format("Scores - Player 1: ~w, Player 2: ~w~n", [PlayerOneScore, PlayerTwoScore]).
+
 % test_move/0
-% Tests the move predicate by attempting a specific move and displaying the result.
+% Tests the move predicate by attempting specific moves and displaying the result.
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_1(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-          display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-    % Define a specific move
-     Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
-   % Move = (1, 3, 4, '3', CurrentPlayer)-(2, 1, 4, '3', CurrentPlayer),
-   % Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
+    initial_state_4(GameConfig, 
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+
+    % Display the initial game state
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+
+    % Define a specific move (from outside the board to a valid position)
+    Move = (0, 0, 0, '5', 1)-(1, 1, 1, '5', 1),
+
     % Attempt the move
-    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), Move, NewGameState) ->
-        % Display the result if the move is successful
+    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+          Move, NewGameState) ->
+        % Print success message and display the new game state
         format("Move was successful: ~w~n", [Move]),
+        print_move(NewGameState),
         display_game(NewGameState)
+
     ;
-        % Display an error message if the move is invalid
+        % Print error message if the move is invalid
         format("Move was invalid: ~w~n", [Move])
     ).
