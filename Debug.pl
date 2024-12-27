@@ -27,8 +27,8 @@ initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
 
 %Initial State 4
-initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 1,
-                                             GameState = ([(1,1,1,'2',2), (2,1,1,'4',2), (2,2,1,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
+initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 2,
+                                             GameState = ([(2,1,4,'2',2), (2,1,3,'4',2), (2,2,3,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
 
 
 % print_evaluate_valid_move/9
@@ -99,7 +99,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_3(GameConfig, 
+    initial_state_4(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
 
     % Display the initial game state
@@ -108,7 +108,7 @@ test_move :-
     % Define a specific move (from outside the board to a valid position)
     % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
    % Move = (1, 3, 4, '3', CurrentPlayer)-(2, 1, 4, '3', CurrentPlayer),
-    Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
+    Move = (2, 1, 3, '4', CurrentPlayer)-(2, 1, 4, '4', CurrentPlayer),
   %Move = (1, 1, 1, '2', CurrentPlayer)-(2, 2, 1, '2', CurrentPlayer),
    % Move = (0, 0, 0, '5', 1)-(1, 1, 1, '5', 1),
 
