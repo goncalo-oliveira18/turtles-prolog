@@ -424,28 +424,22 @@ find_immediate_above([_ | Rest], Height, AbovePiece, SumWeightAcc, SumWeight) :-
     find_immediate_above(Rest, Height, AbovePiece, SumWeightAcc, SumWeight).  % Continue searching.
 
 
-% Case when target position is empty for Player 1 and turtle doesn't have any pieces above it
+
+
+% Case when the piece is not yet on the board for Player 1
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
-     (X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
+     (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
      (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
-    % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, 1), Game),
-    % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
-    % Generate possible movement options
-    (
-        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
-        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
-        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
-    ),
+    % Ensure the piece is available for Player 1 and not already placed on the board
+    member(Piece, PlayerOneAvailablePieces),
+    % Generate valid X positions
+    between(1, Length, NewX), % Generates values for NewX dynamically
+    NewZ is 1,
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), 1000, 0, 0, [], [],1),
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), 1000, 0, 0, [], [],0),
     NewHeight is 1,
-    % Remove the turtle from its current position
-    append(Aux1, [(X, Y, Z, Piece, 1) | Aux2], Game),
     % Add the turtle to the new position
-    append([(NewX, NewHeight, NewZ, Piece, 1) | Aux1], Aux2, NewGame).
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | Game].
 
 % Case when target position is empty for Player 1 but turtle has pieces above it
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
@@ -506,28 +500,6 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame).
 
-% Case when target position is empty for Player 2 and turtle doesn't have any pieces above it
-move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
-         (X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
-     (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)) :-
-    % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, 2), Game),
-    % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
-    % Generate possible movement options
-    (
-        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
-        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
-        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
-    ),
-    % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 2), 1000, 0, 0, [], [],1),
-    NewHeight is 1,
-    % Remove the turtle from its current position
-    append(Aux1, [(X, Y, Z, Piece, 2) | Aux2], Game),
-    % Add the turtle to the new position
-    append([(NewX, NewHeight, NewZ, Piece, 2) | Aux1], Aux2, NewGame).
 
 % Case when target position is empty for Player 2 but turtle has pieces above it
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
