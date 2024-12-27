@@ -28,9 +28,7 @@ initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
 
 %Initial State 4
 initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 1,
-                                             initial_pieces(PlayerOneAvailablePieces),
-                                             initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([(1,1,1,'2',2), (2,1,1,'4',2), (2,2,1,'3',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
+                                             GameState = ([(1,1,1,'2',2), (2,1,1,'4',2), (2,2,1,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
 
 
 % print_evaluate_valid_move/9
