@@ -28,8 +28,14 @@ initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
 
 %Initial State 4
 initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 2,
-                                             GameState = ([(2,1,4,'2',2), (2,1,3,'4',2), (2,2,3,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
+                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
 
+%Initial State 5
+initial_state_5((_,Length,Depth), GameState):- CurrentPlayer = 1,
+                                             initial_pieces(PlayerOneAvailablePieces),
+                                             initial_pieces(PlayerTwoAvailablePieces),
+                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).
+                                             GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0).  
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
@@ -99,7 +105,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_4(GameConfig, 
+    initial_state_5(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
 
     % Display the initial game state
@@ -107,10 +113,14 @@ test_move :-
 
     % Define a specific move (from outside the board to a valid position)
     % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
-   % Move = (1, 3, 4, '3', CurrentPlayer)-(2, 1, 4, '3', CurrentPlayer),
-    Move = (2, 1, 3, '4', CurrentPlayer)-(2, 1, 4, '4', CurrentPlayer),
+    %Initial State 3
+   % Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
+   % Move = (2, 1, 4, '2', CurrentPlayer)-(3, 1, 4, '2', CurrentPlayer),
   %Move = (1, 1, 1, '2', CurrentPlayer)-(2, 2, 1, '2', CurrentPlayer),
    % Move = (0, 0, 0, '5', 1)-(1, 1, 1, '5', 1),
+
+   %Initial state 5
+   Move = (1, 1, 4, '9', 1)-(2, 1, 4, '9', 1),
 
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
