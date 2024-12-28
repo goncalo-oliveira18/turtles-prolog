@@ -329,8 +329,41 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | UpdatedGame], NewGame),
     switch_player(CurrentPlayer, NextPlayer).
+
+% Case when target position isn't empty but in the target position there are no pieces to move
+move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+     (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+     (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    (
+        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
+        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
+        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
+        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
+    ),
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
+    var(AbovePiece),
     
-% Case when target position isn't empty
+    update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | UpdatedGame], NewGame),
+
+    switch_player(CurrentPlayer, NextPlayer).
+
+% Case when target position isn't empty and in the target position there are pieces to move
 move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
      (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore)) :-
