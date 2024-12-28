@@ -104,7 +104,7 @@ test_valid_moves :-
 
 
 % print_move/1
-% Displays the new game state in a user-friendly way.
+% Displays the new game state in a user-friendly way, including the last moves made.
 % Parameters:
 % - GameState: The resulting game state after a move.
 print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)) :-
@@ -115,7 +115,20 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
     format("Player 1 Available Pieces: ~w~n", [PlayerOneAvailablePieces]),
     format("Player 2 Available Pieces: ~w~n", [PlayerTwoAvailablePieces]),
     format("Scores - Player 1: ~w, Player 2: ~w~n", [PlayerOneScore, PlayerTwoScore]),
-    format("Last Moves: ~w~n", LastMoves).
+    format("Last Moves:~n", []),  % Prints a header for LastMoves
+    print_last_moves(LastMoves).  % Call another predicate to handle the printing of LastMoves.
+
+% print_last_moves/1
+% Prints the list of LastMoves in a readable format.
+% Parameters:
+% - LastMoves: A list of moves made so far.
+print_last_moves([]) :-
+    format("No moves have been made yet.~n", []).
+
+print_last_moves([(X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player) | Rest]) :-
+    format("Move: ~w~n", [(X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player)]),
+    print_last_moves(Rest).  % Recursively print the rest of the moves.
+
 
 % test_move/0
 % Tests the move predicate by attempting specific moves and displaying the result.
@@ -142,7 +155,7 @@ test_move :-
   % Move = (2,1,4,'4',1)-(2,2,3,'4',1),
 
     %Initial state 7
-    Move = (2,1,4,'4',1)-(2,2,3,'4',1),
+    Move = (1,1,3,'4',2)-(1,1,4,'4',2),
 
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 

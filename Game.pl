@@ -123,18 +123,22 @@ remove_pieces([(X, H, Z, P, Player) | Rest], Game, UpdatedGame) :-
 % - Game: The current game state before adding the pieces.
 % - FinalGame: The resulting game state after adding the pieces with updated positions and heights.
 %
+
+update_stack_positions(PiecesToMove, NewX, NewZ, NewHeight, BaseHeight, Game, FinalGame, NewLastMoves):-
+    update_stack_positions(PiecesToMove, NewX, NewZ, NewHeight, BaseHeight, Game, FinalGame, [], NewLastMoves).
 % Base case: If there are no more pieces to move, return the current game state unchanged.
-update_stack_positions([], _, _, _, _, Game, Game).
+update_stack_positions([], _, _, _, _, Game, Game, NewLastMoves, NewLastMoves).
 
 % Recursive case: Move each piece to the new position with an updated height.
-update_stack_positions([(_, OldHeight, _, Piece, Player) | Rest], 
-                       NewX, NewZ, NewHeight, BaseHeight, Game, FinalGame) :-
+update_stack_positions([(OldX, OldY, OldZ, Piece, Player) | Rest], 
+                       NewX, NewZ, NewHeight, BaseHeight, Game, FinalGame, NewLastMovesAcc, NewLastMoves) :-
     % Calculate the new height for the piece based on its original height and the base height.
-    AdjustedHeight is NewHeight + OldHeight - BaseHeight,
+    AdjustedHeight is NewHeight + OldY - BaseHeight,
     % Add the piece to the new position with its adjusted height.
     append(Game, [(NewX, AdjustedHeight, NewZ, Piece, Player)], UpdatedGame),
+    append(NewLastMovesAcc, [(OldX, OldY, OldZ, Piece, Player)-(NewX,AdjustedHeight,NewZ,Piece,Player)], UpdatedNewLastMovesAcc),
     % Recursively process the remaining pieces in the stack.
-    update_stack_positions(Rest, NewX, NewZ, NewHeight, BaseHeight, UpdatedGame, FinalGame).
+    update_stack_positions(Rest, NewX, NewZ, NewHeight, BaseHeight, UpdatedGame, FinalGame, UpdatedNewLastMovesAcc, NewLastMoves).
 
 
 % Auxiliary function to find the piece immediately above a given height and collect information about pieces above.
@@ -339,7 +343,7 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
 
 
 % Case when there are no pieces to move in the target position 
-move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
+move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _), 
      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
      (NewGame, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
 
@@ -368,7 +372,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     %Case when AbovePiece isn't initialized (there is no immediate above piece)
     var(AbovePiece),
     
-    update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | UpdatedGame], NewGame),
+    update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, UpdatedGame, NewGame, NewLastMoves),
 
     switch_player(CurrentPlayer, NextPlayer).
 
@@ -402,12 +406,9 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
-    write('AbovePiece: '), write( AbovePiece), nl,
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
-
-
 
     % Attempt recursive move for the next piece. If it fails, the pieces that were going to be moved next are removed from the board
     (
@@ -418,7 +419,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
         ->     
 
         % If successful, continue with the stack update
-        update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame)
+        update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, NewLastMoves)
     ;
         % Recursive move fails; remove the next piece and above pieces and add them to available pieces
         (
@@ -427,8 +428,9 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
                         PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 
                         NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
 
-            % Update stack with current piece only
-            update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame)
+            % Update stack with pieces from the current stack
+            update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, _),
+            NewLastMoves = [] %NewLastMoves can be [], because the opponent won't ever be able to undo the move the current player chose
         )
     
     ),
@@ -502,7 +504,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
 
 
 % Case when the piece is not yet on the board for Player 2 and the desired position is empty
-move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
+move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _), 
      (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
      (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
