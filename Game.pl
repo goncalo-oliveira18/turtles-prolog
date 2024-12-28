@@ -356,17 +356,32 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Remove all stacked pieces from the game
     remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, AbovePieces),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
 
-    move((UpdatedGame, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
-         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
-         (GameWithMovement, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore)),
 
-    % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
-    update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame),
+    % Attempt recursive move for the next piece. If it fails, the pieces that were going to be moved next are removed from the board
+    (
+        % Recursive move succeeds
+        move((UpdatedGame, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
+             (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+             (GameWithMovement, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore)),
+
+        % If successful, continue with the stack update
+        update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement], NewGame)
+    ;
+        % Recursive move fails; add the next piece and above pieces to available pieces
+        append_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], 
+                      PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 
+                      NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
+
+        % Update stack with current piece only
+        update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | UpdatedGame], NewGame)
+    
+    ),
+
     switch_player(CurrentPlayer, NextPlayer).
 
 % Case when the turtle is leaving the board but not scoring 
