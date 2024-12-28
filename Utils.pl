@@ -9,3 +9,12 @@ max(X, Y, Y) :- X < Y.
 % min(Value1, Value2, minimum of the two values)
 min(X, Y, X) :- X =< Y.
 min(X, Y, Y) :- X > Y.
+
+
+% Base case: the maximum of a single-element list is that element itself
+maxlist([X], X).
+
+% Recursive case: the maximum of a list is the maximum between the head and the maximum of the tail
+maxlist([Head|Tail], Max) :-
+    maxlist(Tail, TailMax),  % Find the maximum of the tail
+    max(Head, TailMax, Max).  % Max is the greater of Head and TailMax

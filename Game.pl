@@ -19,8 +19,10 @@ game_over((_,_, _, _, _, _, PlayerOneScore, _), 1):- PlayerOneScore > 2.
 game_over((_,_, _, _, _, _, _, PlayerTwoScore), 2):- PlayerTwoScore > 2.    
 
 %display_game(+GameState)
-display_game((Game,Length,Depth,_,_,_,_,_)):- getGameImg(Game, Length, _, Depth, GameImg),
-                                              drawImage(GameImg).
+display_game((Game,Length,Depth,_,_,_,_,_)):- 
+    View = 'left',     % 'right' or 'left'
+    getGameImg(Game, Length, _, Depth, View, GameImg),
+    drawImage(GameImg).
 % evaluate_valid_move/9
 % Main function to determine the validity of a turtle's move based on the game rules.
 %

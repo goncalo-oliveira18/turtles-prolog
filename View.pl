@@ -137,24 +137,25 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
     then from low to high height,
     then from low to high X.
 */
-pivoting(_, [], [], []).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], L, [(X, Y, D, N)|G]) :- pivoting((HX, HY, HD, HN), T, L, G).
+pivoting(_, [], [], [], _).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 'right') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, 'right').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 'left') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, 'left').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, View) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G, View).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, View) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G, View).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], L, [(X, Y, D, N)|G], View) :- pivoting((HX, HY, HD, HN), T, L, G, View).
 
-% quickSortGame(Game, Sorted Game)
+% quickSortGame(Game, View, Sorted Game)
 /*  Quick sort algoritm to sort the Game,
     from high to low Depth,
     then from low to high height,
     then from low to high X.
 */
-quickSortGame(List, Sorted) :- quickSortGame(List, [], Sorted).
-quickSortGame([], Acc, Acc).
-quickSortGame([H|T],Acc,Sorted) :-
-    pivoting(H, T, L1, L2),
-    quickSortGame(L1, Acc, Sorted1),
-    quickSortGame(L2, [H|Sorted1], Sorted).
+quickSortGame(List, View, Sorted) :- quickSortGame(List, View, [], Sorted).
+quickSortGame([], _, Acc, Acc).
+quickSortGame([H|T],View,Acc,Sorted) :-
+    pivoting(H, T, L1, L2, View),
+    quickSortGame(L1, View, Acc, Sorted1),
+    quickSortGame(L2, View, [H|Sorted1], Sorted).
 
 % Aux to overlap two "Blocks" based on their positions.
 overlapBlocksAux((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img) :-
@@ -186,28 +187,63 @@ overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img) :-
     append(Spaces, B2, ImgSameSize),
     overlapBlocksAux((X1, Y1, D1, B1), (X2, Y2, D2, ImgSameSize), Img).
 
-% computeGameImg(Sorted Game, (_, _, _, Game Image))
+% computeGameImg(Sorted Game, Length, View, (_, _, _, Game Image))
 % Compute the full image of the game state.
-computeGameImg([(X1, Y1, D1, B1) | []], (X1, Y1, D1, B1)).
-computeGameImg([(X1, Y1, D1, B1) | Tail], (XR, YR, DR, Img)) :-
-    computeGameImg(Tail, (X2, Y2, D2, B2)),
+computeGameImg([(X1, Y1, D1, B1) | []], _, 'right', (X1, Y1, D1, B1)).
+computeGameImg([(X1, Y1, D1, B1) | Tail], _, 'right', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, _, 'right', (X2, Y2, D2, B2)),
     min(X1, X2, XR),
     min(Y1, Y2, YR),
     min(D1, D2, DR),
     overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img).
+
+
+computeGameImg([(X1, Y1, D1, B1) | []], Length, 'left', (NewX, Y1, D1, B1)) :- NewX is (Length - X1).
+computeGameImg([(X1, Y1, D1, B1) | Tail], Length, 'left', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, Length, 'left', (X2, Y2, D2, B2)),
+    NewX is (Length - X1),
+    min(NewX, X2, XR),
+    min(Y1, Y2, YR),
+    min(D1, D2, DR),
+    overlapBlocks((NewX, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
 % getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
 % Game = [Turtle, Turtle, ...]
 % Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Coordinates start at 1,1,1
-getGameImg(Game, Length, Height, Depth, GameImg) :-
+getGameImg(Game, Length, Height, Depth, View, GameImg) :-
     maplist(getBlock, Game, Blocks),
     completeGameBlocks(Blocks, Depth, Length, CompletedBlocks),
-    quickSortGame(CompletedBlocks, Sorted),
+    quickSortGame(CompletedBlocks, View, Sorted),   % view = 'right' or 'left'
     reverse(Sorted, R),
-    computeGameImg(R, (_, _, _, GameImg)).
+    computeGameImg(R, Length, View, (_, _, _, TempGameImg)),
+    adjust_view(TempGameImg, View, GameImg).
 
+% adjust_view(GameImg, View, UpdatedGameImg)
+% Adjusts the game image if view is left.
+adjust_view(GameImg, 'right', GameImg).
+adjust_view(GameImg, 'left', UpdatedGameImg) :-
+    maplist(atom_length, GameImg, Lengths),
+    maxlist(Lengths, MaxLength),  % Find the longest atom length
+    maplist(reverse_pad_replace(MaxLength), GameImg, UpdatedGameImg).
+
+% Reverse, pad, and replace '/' with '\' in a single atom
+reverse_pad_replace(MaxLength, Atom, PaddedReversedAtom) :-
+    atom_chars(Atom, Chars),
+    maplist(replace_slash, Chars, ProcessedChars),  % Replace '/' with '\'
+    reverse(ProcessedChars, ReversedChars),
+    length(ReversedChars, CurrentLength),
+    PaddingLength is MaxLength - CurrentLength,
+    % Add spaces for padding
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),  % Fill Padding with spaces
+    append(Padding, ReversedChars, PaddedChars),
+    atom_chars(PaddedReversedAtom, PaddedChars).
+
+% Replace '/' with '\' or keep the character unchanged
+replace_slash('/', '\\').
+replace_slash(Char, Char) :- Char \= '/'.
 
 % Define between/3
 between(Low, High, Low) :-
