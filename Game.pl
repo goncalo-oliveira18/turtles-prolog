@@ -257,6 +257,40 @@ count_scores([(_, _, _, _, 2) | Rest], P1Acc, P1, P2Acc, P2) :-
 switch_player(1, 2).  % If it's Player 1's turn, switch to Player 2
 switch_player(2, 1).  % If it's Player 2's turn, switch to Player 1
 
+% undoes_last_moves/2
+% Checks if a list of new moves (`NewLastMoves`) completely undoes 
+% the moves in another list (`LastMoves`).
+% Parameters:
+% - LastMoves: A list of moves made by the last player. Each move has the form
+%   (PieceX, PieceY, PieceZ, Piece, Player)-(NewX, NewY, NewZ, Piece, Player).
+% - NewLastMoves: A list of moves made by the current player. Each move has the form
+%   (NewX, NewY, NewZ, Piece, Player)-(PieceX, PieceY, PieceZ, Piece, Player).
+undoes_last_moves(LastMoves, NewLastMoves) :-
+    % Verify that every move in LastMoves has a corresponding reverse in NewLastMoves
+    all_reversed_moves(LastMoves, NewLastMoves).
+
+% all_reversed_moves/2
+% Ensures every move in the first list (`Moves`) has a reverse in the second list (`NewLastMoves`).
+% Parameters:
+% - Moves: A list of moves to check.
+% - NewLastMoves: A list of moves to find reversals in.
+all_reversed_moves([], _).  % Base case: An empty list always satisfies the condition.
+all_reversed_moves([Move | Rest], NewLastMoves) :-
+    % Check if the current move is reversed in NewLastMoves
+    is_reversed_move(Move, NewLastMoves),
+    % Recur to check the rest of the moves
+    all_reversed_moves(Rest, NewLastMoves).
+
+% is_reversed_move/2
+% Checks if a given move (`Move`) is the reverse of any move in a list (`NewLastMoves`).
+% Parameters:
+% - Move: A move from `LastMoves` in the form (NewX, NewY, NewZ, Piece, Player)-(X, Y, Z, Piece, Player).
+% - NewLastMoves: A list of moves made by the current player.
+is_reversed_move((NewX, NewY, NewZ, Piece, Player)-(X, Y, Z, Piece, Player), NewLastMoves) :-
+    % Check if the reversed move exists in the list of last moves
+    member((X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player), NewLastMoves).
+
+
 % Case when the piece is not yet on the board for Player 1 and the desired position is empty
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _), 
      (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
