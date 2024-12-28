@@ -138,28 +138,48 @@ update_stack_positions([(_, OldHeight, _, Piece, Player) | Rest],
     update_stack_positions(Rest, NewX, NewZ, NewHeight, BaseHeight, UpdatedGame, FinalGame).
 
 
-% Auxiliary function to find the piece immediately above a given height
+% Auxiliary function to find the piece immediately above a given height and collect information about pieces above.
+%
 % Parameters:
-% - Stack: List of pieces at the target position.
-% - Height: The height to compare against.
-% - AbovePiece: The piece immediately above the given height, if found.
-find_immediate_above(Stack, Height, AbovePiece, SumWeight):- find_immediate_above(Stack, Height, AbovePiece, 0, SumWeight).
-find_immediate_above([], _, _, SumWeight, SumWeight).
+% - Stack: List of pieces at the target position, represented as tuples (X, Y, Z, Piece, Player).
+% - Height: The reference height to compare against.
+% - AbovePiece: The piece located immediately above the specified Height, if found.
+% - SumWeight: Total weight of all pieces above the specified Height, including AbovePiece.
+% - OtherAbovePieces: List of pieces above the specified Height, excluding AbovePiece.
+%
+% Behavior:
+% - Iterates through the Stack to identify the piece directly above the Height.
+% - Calculates the cumulative weight (`SumWeight`) of all pieces above the Height.
+% - Collects all pieces above the Height, except for `AbovePiece`, in `OtherAbovePieces`.
+%
+% Base case: When the Stack is empty, returns the accumulated weight and list of other pieces.
+find_immediate_above(Stack, Height, AbovePiece, SumWeight, OtherAbovePieces) :-
+    find_immediate_above(Stack, Height, AbovePiece, 0, [], SumWeight, OtherAbovePieces).
 
-find_immediate_above([(X, Y, Z, P, Player) | Rest], Height, (X, Y, Z, P, Player), SumWeightAcc, SumWeight) :-
-    Y =:= Height + 1, !,  % Match the height immediately above.
-    char_to_int(P, PWeight),
-    NewSumWeightAcc is SumWeightAcc + PWeight,
-    find_immediate_above(Rest, Height, (X, Y, Z, P, Player), NewSumWeightAcc, SumWeight).
+% Base case: Empty stack. Return accumulated results.
+find_immediate_above([], _, _, SumWeight, OtherAbovePieces, SumWeight, OtherAbovePieces).
 
-find_immediate_above([(_, Y, _, P, _) | Rest], Height, AbovePiece, SumWeightAcc, SumWeight) :-
-    Y > Height, !,
-    char_to_int(P, PWeight),
-    NewSumWeightAcc is SumWeightAcc + PWeight,
-    find_immediate_above(Rest, Height, AbovePiece, NewSumWeightAcc, SumWeight).
+% Case 1: Found the piece immediately above the specified height.
+find_immediate_above([(X, Y, Z, P, Player) | Rest], Height, (X, Y, Z, P, Player), SumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces) :-
+    Y =:= Height + 1, !,  % Found the piece directly above the given height.
+    char_to_int(P, PWeight),  % Convert piece to its weight.
+    NewSumWeightAcc is SumWeightAcc + PWeight,  % Update weight sum.
+    % Continue searching without adding this piece to OtherAbovePieces.
+    find_immediate_above(Rest, Height, (X, Y, Z, P, Player), NewSumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces).
 
-find_immediate_above([_ | Rest], Height, AbovePiece, SumWeightAcc, SumWeight) :-
-    find_immediate_above(Rest, Height, AbovePiece, SumWeightAcc, SumWeight).  % Continue searching.
+% Case 2: Piece is above the height but not the immediate one.
+find_immediate_above([(X, Y, Z, P, Player) | Rest], Height, AbovePiece, SumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces) :-
+    Y > Height, !,  % Piece is above the given height.
+    char_to_int(P, PWeight),  % Convert piece to weight.
+    NewSumWeightAcc is SumWeightAcc + PWeight,  % Update cumulative weight.
+    % Add the piece to OtherAbovePieces since it's not the immediate one.
+    NewOtherAbovePiecesAcc = [(X, Y, Z, P, Player) | OtherAbovePiecesAcc],
+    find_immediate_above(Rest, Height, AbovePiece, NewSumWeightAcc, NewOtherAbovePiecesAcc, SumWeight, OtherAbovePieces).
+
+% Case 3: Piece is below or at the same height. Skip it.
+find_immediate_above([_ | Rest], Height, AbovePiece, SumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces) :-
+    find_immediate_above(Rest, Height, AbovePiece, SumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces).  % Continue searching.
+
 
 % extract_pieces/2
 % Extracts the fourth element (Piece) from each tuple in the input list of pieces.
@@ -271,7 +291,7 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove),
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
@@ -309,6 +329,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | UpdatedGame], NewGame),
     switch_player(CurrentPlayer, NextPlayer).
+    
 % Case when target position isn't empty
 move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
@@ -335,7 +356,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Remove all stacked pieces from the game
     remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove),
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
@@ -447,7 +468,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove),
+    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,

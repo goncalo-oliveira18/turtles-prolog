@@ -105,7 +105,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_5(GameConfig, 
+    initial_state_3(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
 
     % Display the initial game state
@@ -114,13 +114,13 @@ test_move :-
     % Define a specific move (from outside the board to a valid position)
     % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
     %Initial State 3
-   % Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
+    Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
    % Move = (2, 1, 4, '2', CurrentPlayer)-(3, 1, 4, '2', CurrentPlayer),
   %Move = (1, 1, 1, '2', CurrentPlayer)-(2, 2, 1, '2', CurrentPlayer),
    % Move = (0, 0, 0, '5', 1)-(1, 1, 1, '5', 1),
 
    %Initial state 5
-   Move = (1, 1, 4, '9', 1)-(2, 1, 4, '9', 1),
+   %Move = (1, 1, 4, '9', 1)-(2, 1, 4, '9', 1),
 
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), 
