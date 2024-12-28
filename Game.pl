@@ -357,6 +357,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
 
     find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
     var(AbovePiece),
     
     update_stack_positions(StackPiecesAbove, NewX, NewZ, NewHeight, Y, [(NewX, NewHeight, NewZ, Piece, 1) | UpdatedGame], NewGame),

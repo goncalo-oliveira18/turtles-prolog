@@ -108,7 +108,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_5(GameConfig, 
+    initial_state_6(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
 
     % Display the initial game state
