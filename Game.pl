@@ -184,19 +184,6 @@ find_immediate_above([_ | Rest], Height, AbovePiece, SumWeightAcc, OtherAbovePie
     find_immediate_above(Rest, Height, AbovePiece, SumWeightAcc, OtherAbovePiecesAcc, SumWeight, OtherAbovePieces).  % Continue searching.
 
 
-% extract_pieces/2
-% Extracts the fourth element (Piece) from each tuple in the input list of pieces.
-%
-% Parameters:
-% - []: Base case for an empty list, resulting in an empty output list.
-% - [(_, _, _, Piece, Player) | Rest]: Decomposes the first tuple in the input list and extracts the fourth element (Piece), while also capturing the player of the piece.
-% - Pieces: Output list containing only the extracted pieces.
-%
-% Recursively processes the rest of the input list to extract all pieces.
-extract_pieces([], []). % Base case: no more elements to process.
-extract_pieces([(_, _, _, Piece, Player) | Rest], [Piece-Player | Pieces]) :-
-    extract_pieces(Rest, Pieces). % Recursive step: process the rest of the list.
-
 % append_pieces/5
 % Appends the extracted pieces to the appropriate player's available pieces list based on the player of the piece.
 %
@@ -206,24 +193,24 @@ extract_pieces([(_, _, _, Piece, Player) | Rest], [Piece-Player | Pieces]) :-
 % - PlayerTwoAvailablePieces: List of pieces currently available to Player 2.
 % - NewPlayerOneAvailablePieces: Resulting list of available pieces for Player 1 after appending.
 % - NewPlayerTwoAvailablePieces: Resulting list of available pieces for Player 2 after appending.
+% - NewListOfMoves: Resutling list of moves of the turtles from StackPiecesAbove to outside of the board
 %
-% Steps:
-% 1. Extracts the fourth element (Piece) and player information from each tuple in StackPiecesAbove using extract_pieces/2.
-% 2. Appends each extracted piece to the corresponding player's available pieces list based on the player.
-append_pieces(StackPiecesAbove, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces) :-
-    extract_pieces(StackPiecesAbove, ExtractedPieces), % Extract pieces from the stack along with their players.
-    append_to_player(ExtractedPieces, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces).
+
+append_pieces(StackPiecesAbove, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewListOfMoves) :-
+    append_to_player(StackPiecesAbove, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, [], NewListOfMoves).
 
 % append_to_player/5
 % Appends each piece to the appropriate player's available pieces list based on the player's number (1 or 2).
-append_to_player([], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneAvailablePieces, PlayerTwoAvailablePieces). % Base case: no pieces left to append.
-append_to_player([Piece-1 | Rest], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces) :-
+append_to_player([], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewListOfMoves, NewListOfMoves). % Base case: no pieces left to append.
+append_to_player([(X,Y,Z,Piece,1) | Rest], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewLastMovesAcc, NewLastMoves) :-
     append(PlayerOneAvailablePieces, [Piece], UpdatedPlayerOneAvailablePieces),
-    append_to_player(Rest, UpdatedPlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces). % Player 1's piece.
+    append(NewLastMovesAcc, [((X,Y,Z,Piece,1)-(0,0,0,Piece,1))], UpdatedNewLastMovesAcc),
+    append_to_player(Rest, UpdatedPlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, UpdatedNewLastMovesAcc, NewLastMoves). % Player 1's piece.
     
-append_to_player([Piece-2 | Rest], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces) :-
+append_to_player([(X,Y,Z,Piece,2) | Rest], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewLastMovesAcc, NewLastMoves) :-
     append(PlayerTwoAvailablePieces, [Piece], UpdatedPlayerTwoAvailablePieces),
-    append_to_player(Rest, PlayerOneAvailablePieces, UpdatedPlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces). % Player 2's piece.
+    append(NewLastMovesAcc, [((X,Y,Z,Piece,2)-(0,0,0,Piece,2))], UpdatedNewLastMovesAcc),
+    append_to_player(Rest, PlayerOneAvailablePieces, UpdatedPlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, UpdatedNewLastMovesAcc, NewLastMoves). % Player 2's piece.
 
 
 
@@ -270,6 +257,8 @@ switch_player(2, 1).  % If it's Player 2's turn, switch to Player 1
 % - NewLastMoves: A list of moves made by the current player. Each move has the form
 %   (NewX, NewY, NewZ, Piece, Player)-(PieceX, PieceY, PieceZ, Piece, Player).
 undoes_last_moves(LastMoves, NewLastMoves) :-
+    % Ensure LastMoves is not empty
+    LastMoves \= [],
     % Verify that every move in LastMoves has a corresponding reverse in NewLastMoves
     all_reversed_moves(LastMoves, NewLastMoves).
 
@@ -315,7 +304,7 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
 % Case when the piece is not yet on the board for Player 1 but the desired position isn't empty
 move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
      (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
-     (NewGame, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
+     (NewGame, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, NewLastMoves)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
     % Generate valid X positions
@@ -336,7 +325,9 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
 
     move((Game, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
          (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
-         (GameWithMovement, Length, Depth, _, _, _, _,_, NewLastMoves)),
+         (GameWithMovement, Length, Depth, _, _, _, NewPlayerOneScore,NewPlayerTwoScore, RecursiveNewLastMoves)),
+    append([(0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1)], RecursiveNewLastMoves, NewLastMoves),
+    \+ undoes_last_moves(LastMoves, NewLastMoves),  % Ensure the new moves do NOT undo the last moves
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
     select(Piece, PlayerOneAvailablePieces, NewPlayerOneAvailablePieces).
@@ -415,32 +406,32 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
         % Recursive move succeeds
         move((UpdatedGame, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
              (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
-             (GameWithMovement, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, NewLastMoves))
+             (GameWithMovement, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, RecursiveNewLastMoves))
         ->     
 
         % If successful, continue with the stack update
-        update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, NewLastMoves)
+        update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, CurrentNewLastMoves),
+        append(CurrentNewLastMoves, RecursiveNewLastMoves, NewLastMoves)
     ;
         % Recursive move fails; remove the next piece and above pieces and add them to available pieces
         (
             remove_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], UpdatedGame, GameWithMovement),
             append_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], 
                         PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 
-                        NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
+                        NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewLastMoves),
 
             % Update stack with pieces from the current stack
-            update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, _),
-            NewLastMoves = [] %NewLastMoves can be [], because the opponent won't ever be able to undo the move the current player chose
+            update_stack_positions([(NewX, NewHeight, NewZ, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame, _)
         )
     
     ),
-
+    \+ undoes_last_moves(LastMoves, NewLastMoves),  % Ensure the new moves do NOT undo the last moves
     switch_player(CurrentPlayer, NextPlayer).
 
 % Case when the turtle is leaving the board but not scoring 
 move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
-     (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, [])) :- %NewLastMoves can be [], because the opponent won't ever be able to undo the move the current player chose
+     (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :- 
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
@@ -462,8 +453,8 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Remove all stacked pieces from the game
     remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, NewGame),
 
-    % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
-    append_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
+    % Add all the stacked turtles to the AvailablePieces
+    append_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewLastMoves),
     % Switch to the next player
     switch_player(CurrentPlayer, NextPlayer).
 
@@ -506,7 +497,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
 % Case when the piece is not yet on the board for Player 2 and the desired position is empty
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _), 
      (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
-     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
+     (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
@@ -523,7 +514,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
 % Case when the piece is not yet on the board for Player 2 but the desired position isn't empty
 move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
      (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
-     (NewGame, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, NewLastMoves)) :-
+     (NewGame, Length, Depth, 1, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, NewLastMoves)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
@@ -543,8 +534,10 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     NewNextPieceZ is NewZ + 1,
 
     move((Game, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
-         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer, NewLastMoves), 
-         (GameWithMovement, Length, Depth, _, _, _, _,_)),
+         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+         (GameWithMovement, Length, Depth, _, _, _, NewPlayerOneScore,NewPlayerTwoScore,RecursiveNewLastMoves)),
+    append([(0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2)], RecursiveNewLastMoves, NewLastMoves),
+    \+ undoes_last_moves(LastMoves, NewLastMoves),  % Ensure the new moves do NOT undo the last moves
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
     select(Piece, PlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).

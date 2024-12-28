@@ -42,7 +42,7 @@ initial_state_6((_,Length,Depth), GameState):- CurrentPlayer = 1,
 
 %Initial State 7
 initial_state_7((_,Length,Depth), GameState):- CurrentPlayer = 2,
-                                             GameState = ([(1,1,2,'2',2), (1,1,3,'4',2), (1,2,3,'3',2)], Length, Depth, CurrentPlayer, [], [], 0, 0, []).  
+                                             GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], Length, Depth, CurrentPlayer, [], ['1'], 0, 0, []).  
 
 
 % print_evaluate_valid_move/9
@@ -83,9 +83,9 @@ nl,
     format("Player ~w can move turtle ~w from (X: ~w, Y: ~w, Z: ~w) to (X: ~w, Height: ~w, Z: ~w).~n",
            [Player, Piece, X, Y, Z, NewX, NewHeight, NewZ]),
     % Apply the move to get the new game state
-    move(GameState, Move, NewGameState),
+   % move(GameState, Move, NewGameState),
     % Display the new game state
-    print_move(NewGameState),
+    %print_move(NewGameState),
     % Print the remaining valid moves
     print_valid_moves(GameState, Rest).
 
@@ -155,7 +155,8 @@ test_move :-
   % Move = (2,1,4,'4',1)-(2,2,3,'4',1),
 
     %Initial state 7
-    Move = (1,1,3,'4',2)-(1,1,4,'4',2),
+   % Move = (1,1,3,'4',2)-(1,1,4,'4',2),
+   Move = (0,0,0,'1', 2)-(1,1,1,'1',2),
 
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
@@ -168,4 +169,47 @@ test_move :-
     ;
         % Print error message if the move is invalid
         format("Move was invalid: ~w~n", [Move])
+    ).
+
+
+% test_moves/0
+% Tests a sequence of moves on a local list variable and updates the game state accordingly.
+test_moves :-
+    % Initialize game configuration
+    GameConfig = ('H/H', 2, 4),
+    initial_state_7(GameConfig, 
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+
+    % Display the initial game state
+    format("Initial Game State:~n", []),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+
+    % Define the sequence of moves
+    Moves = [
+        (0, 0, 0, '1', 2)-(1, 1, 1, '1', 2),
+        (1, 1, 2, '2', 1)-(1, 1, 1, '2', 1)
+    ],
+
+    % Process the sequence of moves
+    apply_moves(Moves, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)).
+
+% apply_moves/2
+% Applies a sequence of moves to the game state.
+% Parameters:
+% - Moves: List of moves to apply.
+% - GameState: Current state of the game.
+apply_moves([], GameState) :-
+    % No more moves to process, display the final game state
+    format("All moves applied successfully. Final Game State:~n", []),
+    display_game(GameState).
+
+apply_moves([Move | RestMoves], GameState) :-
+    format("Attempting move: ~w~n", [Move]),
+    (   move(GameState, Move, NewGameState) ->
+        % Move succeeded, print success message and proceed with the next move
+        format("Move succeeded: ~w~n", [Move]),
+        print_move(NewGameState),
+        apply_moves(RestMoves, NewGameState)
+    ;   % Move failed, print error message and stop processing
+        format("Move failed: ~w~n", [Move])
     ).
