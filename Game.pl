@@ -321,7 +321,10 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, _),
+    %Case when AbovePiece is initialized (there are pieces to move in the target position)
+    nonvar(AbovePiece),
+    AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
@@ -532,7 +535,10 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight, (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer), TargetStackWeightAbove, _),
+    find_immediate_above(TargetStackPieces, LandingHeight,AbovePiece, TargetStackWeightAbove, _),
+    %Case when AbovePiece is initialized (there are pieces to move in the target position)
+    nonvar(AbovePiece),
+    AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
     TargetStackWeightAbove < PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,

@@ -99,7 +99,7 @@ nl,
 test_valid_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_4(GameConfig, GameState),
+    initial_state_8(GameConfig, GameState),
     display_game(GameState),
     % Find all possible moves for the current player
     valid_moves(GameState, ListOfMoves),
