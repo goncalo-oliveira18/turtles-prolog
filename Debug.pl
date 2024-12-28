@@ -28,7 +28,8 @@ initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
 
 %Initial State 4
 initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 2,
-                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
+                                             %GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0).  
+                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, [], [], 0, 0).  
 
 %Initial State 5
 initial_state_5((_,Length,Depth), GameState):- CurrentPlayer = 1,
@@ -69,25 +70,33 @@ test_evaluate_valid_move :-
 % Displays all possible moves in a user-friendly way.
 % Parameters:
 % - MovesList: List of moves to display.
-print_valid_moves([]) :-
+print_valid_moves(_, []) :-
     format("No valid moves available.~n", []).
-print_valid_moves([Move | Rest]) :-
+
+print_valid_moves(GameState, [Move | Rest]) :-
+nl,
     Move = (X, Y, Z, Piece, Player)-(NewX, NewHeight, NewZ, Piece, Player),
     format("Player ~w can move turtle ~w from (X: ~w, Y: ~w, Z: ~w) to (X: ~w, Height: ~w, Z: ~w).~n",
            [Player, Piece, X, Y, Z, NewX, NewHeight, NewZ]),
-    print_valid_moves(Rest).
+    % Apply the move to get the new game state
+    %move(GameState, Move, NewGameState),
+    % Display the new game state
+    %print_move(NewGameState),
+    % Print the remaining valid moves
+    print_valid_moves(GameState, Rest).
+
 
 % test_valid_moves/0
 % Tests the valid_moves predicate and prints all valid moves.
 test_valid_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_4(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
+    initial_state_4(GameConfig, GameState),
+    display_game(GameState),
     % Find all possible moves for the current player
-    valid_moves((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore), ListOfMoves),
+    valid_moves(GameState, ListOfMoves),
     % Display the moves
-    print_valid_moves(ListOfMoves).
+    print_valid_moves(GameState, ListOfMoves).
 
 
 % print_move/1
@@ -108,7 +117,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_6(GameConfig, 
+    initial_state_5(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)),
 
     % Display the initial game state
