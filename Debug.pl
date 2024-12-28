@@ -44,6 +44,10 @@ initial_state_6((_,Length,Depth), GameState):- CurrentPlayer = 1,
 initial_state_7((_,Length,Depth), GameState):- CurrentPlayer = 2,
                                              GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], Length, Depth, CurrentPlayer, [], ['1'], 0, 0, []).  
 
+%Initial State 8
+initial_state_8((_,Length,Depth), GameState):- CurrentPlayer = 1,
+                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
+                                             GameState = ([(2,2,2,'2',2),(2,1,2,'6',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'6',1),(2,1,3,'8',2),(2,2,3,'4',1),(2,3,3,'1',1)], Length, Depth, CurrentPlayer, ['2','5','7', '8','9'], ['4','5','7','9'], 0, 0, []).  
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
@@ -135,7 +139,7 @@ print_last_moves([(X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player) | R
 test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_7(GameConfig, 
+    initial_state_8(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
 
     % Display the initial game state
@@ -156,8 +160,12 @@ test_move :-
 
     %Initial state 7
    % Move = (1,1,3,'4',2)-(1,1,4,'4',2),
-   Move = (0,0,0,'1', 2)-(1,1,1,'1',2),
+   %Move = (0,0,0,'1', 2)-(1,1,1,'1',2),
 
+   %Initial State 8
+   %Move = (2,2,3,'4', 1)-(2,2,4,'4',1),
+    %Move = (2,1,2,'6', 2)-(2,2,3,'6',2),
+    Move = (2,1,4,'6', 1)-(2,1,5,'6',1),
     % Attempt the move
     (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
           Move, NewGameState) ->
@@ -177,7 +185,7 @@ test_move :-
 test_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
-    initial_state_7(GameConfig, 
+    initial_state_8(GameConfig, 
         (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
 
     % Display the initial game state
@@ -185,9 +193,16 @@ test_moves :-
     display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
 
     % Define the sequence of moves
+    %Initial State 7
     Moves = [
-        (0, 0, 0, '1', 2)-(1, 1, 1, '1', 2),
-        (1, 1, 2, '2', 1)-(1, 1, 1, '2', 1)
+        %Initial State 7
+        %(0, 0, 0, '1', 2)-(1, 1, 1, '1', 2),
+        %(1, 1, 2, '2', 1)-(1, 1, 1, '2', 1)
+
+        %Initial State 8
+        (0, 0, 0, '9', 1)-(2, 1, 1, '9', 1),
+        (0, 0, 0, '4', 2)-(1, 1, 1, '4', 2),
+        (2, 1, 1, '9', 1)-(2, 1, 2, '9', 1)
     ],
 
     % Process the sequence of moves
