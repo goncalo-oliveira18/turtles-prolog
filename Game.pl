@@ -10,10 +10,10 @@ initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
 %GameConfig = (GameType, Length, Depth)
 %GameState = (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)
 %View = 'right' or 'left'
-initial_state((_,Length,Depth), GameState):- CurrentPlayer = 2,
+initial_state((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+                                             GameState = ([], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
 %game_over(+GameState, -Winner).
 game_over((_,_, _, _, _, _, PlayerOneScore, _, _, _, _), 1):- PlayerOneScore > 2.
 game_over((_,_, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2.    
@@ -647,17 +647,53 @@ board_menu(Player1, Player2) :-
     getBoardMenuImg(Player1, Player2, Img),
     drawImage(Img),
     % TODO - The code below this line is just copied from the slides, not working for now, just for safekeeping
-    initial_state(GameState-Player),
-    display_game(GameState-Player),
-    game_cycle(GameState-Player).
+    GameConfig = ('H/H', 2, 4),
+    initial_state(GameConfig, GameState),
+    display_game(GameState),
+    game_cycle(GameState).
 
-game_cycle(GameState-Player):-
+game_cycle(GameState):-
     game_over(GameState, Winner), !,
-    congratulate(Winner).
+    write('Winner: '), write(Winner), nl.
 
-game_cycle(GameState-Player):-
-    choose_move(GameState, Player, Move),
+game_cycle(GameState):-
+    choose_move(GameState,1, Move),
     move(GameState, Move, NewGameState),
-    next_player(Player, NextPlayer), % could be done in move/3
-    display_game(NewGameState-NextPlayer), !,
-    game_cycle(NewGameState-NextPlayer).
+    display_game(NewGameState), !,
+    game_cycle(NewGameState).
+
+
+    % choose_move/3
+% Allows the player to choose a move from valid moves.
+% Parameters:
+% - GameState: Current game state as a tuple.
+% - Level: Used for AI levels).
+% - Move: The move chosen by the player.
+choose_move(GameState, Level, Move) :-
+    % Get all valid moves
+    valid_moves(GameState, ListOfMoves),
+    
+    % Display valid moves with indices
+    display_moves(ListOfMoves, 1),
+
+    % Prompt user to select a move
+    repeat,
+    write('Choose a move by entering the corresponding number: '),
+    read(Index),
+    (   integer(Index), Index > 0, nth1(Index, ListOfMoves, Move) ->
+        ! % Exit repeat loop if valid
+    ;   write('Invalid choice. Please try again.'), nl, fail
+    ).
+
+
+% display_moves/2
+% Displays all valid moves with an index.
+% Parameters:
+% - Moves: List of moves.
+% - Index: Starting index.
+display_moves([], _).
+display_moves([Move | Rest], Index) :-
+    write(Index), write(': '), write(Move), nl,
+    NextIndex is Index + 1,
+    display_moves(Rest, NextIndex).
+

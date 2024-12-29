@@ -228,3 +228,18 @@ apply_moves([Move | RestMoves], GameState) :-
     ;   % Move failed, print error message and stop processing
         format("Move failed: ~w~n", [Move])
     ).
+
+
+% test_choose_move/0
+% Tests the choose_move predicate by simulating a game state and prompting user input.
+test_choose_move :-
+    % Initialize game configuration
+    GameConfig = ('H/H', 2, 4),
+    initial_state_8(GameConfig, GameState),
+    display_game(GameState),
+    % Find and print all valid moves
+    valid_moves(GameState, ListOfMoves),
+    print_valid_moves(GameState, ListOfMoves),
+    % Allow user to choose a move
+    choose_move(GameState, 1, Move),
+    format("Chosen move: ~w~n", [Move]).
