@@ -137,12 +137,13 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
     then from low to high height,
     then from low to high X.
 */
-pivoting(_, [], [], [], _).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 'right') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, 'right').
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 'left') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, 'left').
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, View) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G, View).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, View) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G, View).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], L, [(X, Y, D, N)|G], View) :- pivoting((HX, HY, HD, HN), T, L, G, View).
+pivoting(_, [], [], [], _, _).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, 'right') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, 'right').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, 'left') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, 'left').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, View) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, View).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 1, View) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G, 1, View).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 2, View) :- D > HD, pivoting((HX, HY, HD, HN), T, L, G, 2, View).
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], L, [(X, Y, D, N)|G], CurrentPlayer, View) :- pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, View).
 
 % quickSortGame(Game, View, Sorted Game)
 /*  Quick sort algoritm to sort the Game,
@@ -150,12 +151,12 @@ pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], L, [(X, Y, D, N)|G], View) :- pivot
     then from low to high height,
     then from low to high X.
 */
-quickSortGame(List, View, Sorted) :- quickSortGame(List, View, [], Sorted).
-quickSortGame([], _, Acc, Acc).
-quickSortGame([H|T],View,Acc,Sorted) :-
-    pivoting(H, T, L1, L2, View),
-    quickSortGame(L1, View, Acc, Sorted1),
-    quickSortGame(L2, View, [H|Sorted1], Sorted).
+quickSortGame(List, CurrentPlayer, View, Sorted) :- quickSortGame(List, CurrentPlayer, View, [], Sorted).
+quickSortGame([], _, _, Acc, Acc).
+quickSortGame([H|T],CurrentPlayer,View,Acc,Sorted) :-
+    pivoting(H, T, L1, L2, CurrentPlayer, View),
+    quickSortGame(L1, CurrentPlayer, View, Acc, Sorted1),
+    quickSortGame(L2, CurrentPlayer, View, [H|Sorted1], Sorted).
 
 % Aux to overlap two "Blocks" based on their positions.
 overlapBlocksAux((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img) :-
@@ -189,35 +190,54 @@ overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img) :-
 
 % computeGameImg(Sorted Game, Length, View, (_, _, _, Game Image))
 % Compute the full image of the game state.
-computeGameImg([(X1, Y1, D1, B1) | []], _, 'right', (X1, Y1, D1, B1)).
-computeGameImg([(X1, Y1, D1, B1) | Tail], _, 'right', (XR, YR, DR, Img)) :-
-    computeGameImg(Tail, _, 'right', (X2, Y2, D2, B2)),
+computeGameImg([(X1, Y1, D1, B1) | []], _, _, 1, 'right', (X1, Y1, D1, B1)).
+computeGameImg([(X1, Y1, D1, B1) | Tail], _, _, 1, 'right', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, _, _, 1, 'right', (X2, Y2, D2, B2)),
     min(X1, X2, XR),
     min(Y1, Y2, YR),
     min(D1, D2, DR),
     overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
+computeGameImg([(X1, Y1, D1, B1) | []], _, Depth, 2, 'right', (X1, Y1, NewD, B1)) :- NewD is (Depth - D1).
+computeGameImg([(X1, Y1, D1, B1) | Tail], _, Depth, 2, 'right', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, _, Depth, 2, 'right', (X2, Y2, D2, B2)),
+    min(X1, X2, XR),
+    min(Y1, Y2, YR),
+    NewD is (Depth - D1),
+    min(NewD, D2, DR),
+    overlapBlocks((X1, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
 
-computeGameImg([(X1, Y1, D1, B1) | []], Length, 'left', (NewX, Y1, D1, B1)) :- NewX is (Length - X1).
-computeGameImg([(X1, Y1, D1, B1) | Tail], Length, 'left', (XR, YR, DR, Img)) :-
-    computeGameImg(Tail, Length, 'left', (X2, Y2, D2, B2)),
+
+computeGameImg([(X1, Y1, D1, B1) | []], Length, _, 1, 'left', (NewX, Y1, D1, B1)) :- NewX is (Length - X1).
+computeGameImg([(X1, Y1, D1, B1) | Tail], Length, _, 1, 'left', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, Length, _, 1, 'left', (X2, Y2, D2, B2)),
     NewX is (Length - X1),
     min(NewX, X2, XR),
     min(Y1, Y2, YR),
     min(D1, D2, DR),
     overlapBlocks((NewX, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
+computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'left', (NewX, Y1, NewD, B1)) :- NewX is (Length - X1), NewD is (Depth - D1).
+computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, Length, Depth, 2, 'left', (X2, Y2, D2, B2)),
+    NewX is (Length - X1),
+    min(NewX, X2, XR),
+    min(Y1, Y2, YR),
+    NewD is (Depth - D1),
+    min(NewD, D2, DR),
+    overlapBlocks((NewX, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
+
 % getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
 % Game = [Turtle, Turtle, ...]
 % Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Coordinates start at 1,1,1
-getGameImg(Game, Length, Height, Depth, View, GameImg) :-
+getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, GameImg) :-
     maplist(getBlock, Game, Blocks),
     completeGameBlocks(Blocks, Depth, Length, CompletedBlocks),
-    quickSortGame(CompletedBlocks, View, Sorted),   % view = 'right' or 'left'
+    quickSortGame(CompletedBlocks, CurrentPlayer, View, Sorted),   % view = 'right' or 'left'
     reverse(Sorted, R),
-    computeGameImg(R, Length, View, (_, _, _, TempGameImg)),
+    computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg)),
     adjust_view(TempGameImg, View, GameImg).
 
 % adjust_view(GameImg, View, UpdatedGameImg)

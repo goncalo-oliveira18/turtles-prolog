@@ -3,7 +3,7 @@
 
 %play :- getGameImg([], 2, _, 4, Img), drawImage(Img).
 
-example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 2, 5,_,_,_,_,_, _)).
+example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 2, 5, 2,_,_,_,_, _)).
 
 initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
 
@@ -18,9 +18,9 @@ game_over((_,_, _, _, _, _, PlayerOneScore, _, _), 1):- PlayerOneScore > 2.
 game_over((_,_, _, _, _, _, _, PlayerTwoScore, _), 2):- PlayerTwoScore > 2.    
 
 %display_game(+GameState)
-display_game((Game,Length,Depth,_,_,_,_,_, _)):- 
+display_game((Game,Length,Depth,CurrentPlayer,_,_,_,_, _)):- 
     View = 'left',     % 'right' or 'left'
-    getGameImg(Game, Length, _, Depth, View, GameImg),
+    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, GameImg),
     drawImage(GameImg).
 % evaluate_valid_move/9
 % Main function to determine the validity of a turtle's move based on the game rules.
