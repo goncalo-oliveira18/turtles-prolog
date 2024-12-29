@@ -561,7 +561,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     append([(0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2)], RecursiveNewLastMoves, NewLastMoves),
     \+ undoes_last_moves(LastMoves, NewLastMoves),  % Ensure the new moves do NOT undo the last moves
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
-    NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
+    NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | GameWithMovement],
     select(Piece, RecursiveNewPlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).
 
 % valid_moves/2
@@ -661,7 +661,6 @@ game_cycle(GameState):-
     move(GameState, Move, NewGameState),
     display_game(NewGameState), !,
     game_cycle(NewGameState).
-
 
     % choose_move/3
 % Allows the player to choose a move from valid moves.
