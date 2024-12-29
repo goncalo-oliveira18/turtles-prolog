@@ -20,8 +20,18 @@ game_over((_,_, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2
 
 %display_game(+GameState)
 display_game((Game,Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+    (Slice > Length ; Slice < 1),
     getGameImg(Game, Length, _, Depth, CurrentPlayer, View, GameImg),
     drawImage(GameImg).
+
+display_game((Game,Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+    include(match_x(Slice), Game, FilteredGame),
+    getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, GameImg),
+    drawImage(GameImg).
+
+% Match a single element if its X equals Slice
+match_x(Slice, (X, _, _, _, _)) :- X =:= Slice.
+
 % evaluate_valid_move/9
 % Main function to determine the validity of a turtle's move based on the game rules.
 %
