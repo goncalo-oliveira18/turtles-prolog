@@ -4,50 +4,50 @@
 initial_state_0((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).  
+                                             GameState = ([], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
 
 %Initial State 1
 initial_state_1((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).  
+                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
 %Initial State 2
 initial_state_2((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).  
+                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
 
 %Initial State 3
 initial_state_3((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).  
+                                             GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
 
 %Initial State 4
 initial_state_4((_,Length,Depth), GameState):- CurrentPlayer = 2,
                                              %GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0, []).  
-                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, [], [], 0, 0, []).  
+                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, CurrentPlayer, [], [], 0, 0, 'right', 0, []).  
 
 %Initial State 5
 initial_state_5((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',2),(2,2,2,'3',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], Length, Depth, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, []).  
+                                             GameState = ([(1,2,4,'4',2),(2,2,2,'3',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], Length, Depth, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, []).  
 %Initial State 6
 initial_state_6((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',2),(2,3,2,'1',2),(2,2,2,'2',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], Length, Depth, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, []).  
+                                             GameState = ([(1,2,4,'4',2),(2,3,2,'1',2),(2,2,2,'2',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], Length, Depth, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, []).  
 
 %Initial State 7
 initial_state_7((_,Length,Depth), GameState):- CurrentPlayer = 2,
-                                             GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], Length, Depth, CurrentPlayer, [], ['1'], 0, 0, []).  
+                                             GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], Length, Depth, CurrentPlayer, [], ['1'], 0, 0, 'right', 0, []).  
 
 %Initial State 8
 initial_state_8((_,Length,Depth), GameState):- CurrentPlayer = 1,
                                              %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(2,2,2,'2',2),(2,1,2,'6',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'6',1),(2,1,3,'8',2),(2,2,3,'4',1),(2,3,3,'1',1)], Length, Depth, CurrentPlayer, ['2','5','7', '8','9'], ['4','5','7','9'], 0, 0, []).  
+                                             GameState = ([(2,2,2,'2',2),(2,1,2,'6',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'6',1),(2,1,3,'8',2),(2,2,3,'4',1),(2,3,3,'1',1)], Length, Depth, CurrentPlayer, ['2','5','7', '8','9'], ['4','5','7','9'], 0, 0, 'right', 0, []).  
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
@@ -65,8 +65,8 @@ print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingH
 
 test_evaluate_valid_move :-
     GameConfig = ('H/H', 2, 4),
-    initial_state_3(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+    initial_state_3(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
     MovingTurtle = (2, 1, 1, '7', 1), % Define the turtle being moved
     TargetX = 2, % Define the target X position
     TargetZ = 2, % Define the target Z position
@@ -111,7 +111,7 @@ test_valid_moves :-
 % Displays the new game state in a user-friendly way, including the last moves made.
 % Parameters:
 % - GameState: The resulting game state after a move.
-print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)) :-
+print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)) :-
     format("Game State After Move:~n", []),
     format("Board: ~w~n", [Game]),
     format("Board Dimensions - Length: ~w, Depth: ~w~n", [Length, Depth]),
@@ -140,10 +140,10 @@ test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
     initial_state_8(GameConfig, 
-        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
 
     % Display the initial game state
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
 
     % Define a specific move (from outside the board to a valid position)
     % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
@@ -167,7 +167,7 @@ test_move :-
     %Move = (2,1,2,'6', 2)-(2,2,3,'6',2),
     Move = (2,1,4,'6', 1)-(2,1,5,'6',1),
     % Attempt the move
-    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves), 
+    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves), 
           Move, NewGameState) ->
         % Print success message and display the new game state
         format("Move was successful: ~w~n", [Move]),
@@ -186,11 +186,11 @@ test_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
     initial_state_8(GameConfig, 
-        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
 
     % Display the initial game state
     format("Initial Game State:~n", []),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
 
     % Define the sequence of moves
     %Initial State 7
@@ -206,7 +206,7 @@ test_moves :-
     ],
 
     % Process the sequence of moves
-    apply_moves(Moves, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, LastMoves)).
+    apply_moves(Moves, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)).
 
 % apply_moves/2
 % Applies a sequence of moves to the game state.
