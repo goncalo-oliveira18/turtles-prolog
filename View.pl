@@ -338,6 +338,37 @@ getGrounImg(2, ['     /            /'|Img]) :- getGrounImg(3, Img).
 getGrounImg(3, ['   /            /'|Img]) :- getGrounImg(4, Img).
 getGrounImg(4, [' /___________ /']).
 
-
-start(0) :- !.
-start(D) :- spacing(D,S), write(S), nl.
+getMainMenuImg(Img) :- getMainMenuImg(1, Img).
+getMainMenuImg(1, ['      ___           ___           ___           ___           ___       ___           ___     '|Img]) :- getMainMenuImg(2, Img).
+getMainMenuImg(2, ['     /\\  \\         /\\__\\         /\\  \\         /\\  \\         /\\__\\     /\\  \\         /\\  \\    '|Img]) :- getMainMenuImg(3, Img).
+getMainMenuImg(3, ['     \\:\\  \\       /:/  /        /::\\  \\        \\:\\  \\       /:/  /    /::\\  \\       /::\\  \\   '|Img]) :- getMainMenuImg(4, Img).
+getMainMenuImg(4, ['      \\:\\  \\     /:/  /        /:/\\:\\  \\        \\:\\  \\     /:/  /    /:/\\:\\  \\     /:/\\ \\  \\  '|Img]) :- getMainMenuImg(5, Img).
+getMainMenuImg(5, ['      /::\\  \\   /:/  /  ___   /::\\~\\:\\  \\       /::\\  \\   /:/  /    /::\\~\\:\\  \\   _\\:\\~\\ \\  \\ '|Img]) :- getMainMenuImg(6, Img).
+getMainMenuImg(6, ['     /:/\\:\\__\\ /:/__/  /\\__\\ /:/\\:\\ \\:\\__\\     /:/\\:\\__\\ /:/__/    /:/\\:\\ \\:\\__\\ /\\ \\:\\ \\ \\__\\'|Img]) :- getMainMenuImg(7, Img).
+getMainMenuImg(7, ['    /:/  \\/__/ \\:\\  \\ /:/  / \\/_|::\\/:/  /    /:/  \\/__/ \\:\\  \\    \\:\\~\\:\\ \\/__/ \\:\\ \\:\\ \\/__/'|Img]) :- getMainMenuImg(8, Img).
+getMainMenuImg(8, ['   /:/  /       \\:\\  /:/  /     |:|::/  /    /:/  /       \\:\\  \\    \\:\\ \\:\\__\\    \\:\\ \\:\\__\\  '|Img]) :- getMainMenuImg(9, Img).
+getMainMenuImg(9, ['   \\/__/         \\:\\/:/  /      |:|\\/__/     \\/__/         \\:\\  \\    \\:\\ \\/__/     \\:\\/:/  /  '|Img]) :- getMainMenuImg(10, Img).
+getMainMenuImg(10, ['                  \\::/  /       |:|  |                      \\:\\__\\    \\:\\__\\        \\::/  /   '|Img]) :- getMainMenuImg(11, Img).
+getMainMenuImg(11, ['                   \\/__/         \\|__|                       \\/__/     \\/__/         \\/__/   '|Img]) :- getMainMenuImg(12, Img).
+getMainMenuImg(12, [''|Img]) :- getMainMenuImg(13, Img).
+getMainMenuImg(13, [''|Img]) :- getMainMenuImg(14, Img).
+getMainMenuImg(14, ['                                     _,.---.---.---.--.._ '|Img]) :- getMainMenuImg(15, Img).
+getMainMenuImg(15, ['                                 _.-\' `--.`---.`---\'-. _,`--.._'|Img]) :- getMainMenuImg(16, Img).
+getMainMenuImg(16, ['                                /`--._ .\'.     `.     `,`-.`-._\\'|Img]) :- getMainMenuImg(17, Img).
+getMainMenuImg(17, ['                               ||   \\  `.`---.__`__..-`. ,\'`-._/'|Img]) :- getMainMenuImg(18, Img).
+getMainMenuImg(18, ['                          _  ,`\\ `-._\\   \\    `.    `_.-`-._,``-.'|Img]) :- getMainMenuImg(19, Img).
+getMainMenuImg(19, ['                       ,`   `-_ \\/ `-.`--.\\    _\\_.-\'\\__.-`-.`-._`.'|Img]) :- getMainMenuImg(20, Img).
+getMainMenuImg(20, ['                      (_.o> ,--. `._/\'--.-`,--`  \\_.-\'       \\`-._ \\'|Img]) :- getMainMenuImg(21, Img).
+getMainMenuImg(21, ['                       `---\'    `._ `---._/__,----`           `-. `-\\'|Img]) :- getMainMenuImg(22, Img).
+getMainMenuImg(22, ['                                 /_, ,  _..-\'                    `-._\\'|Img]) :- getMainMenuImg(23, Img).
+getMainMenuImg(23, ['                                 \\_, \\/ ._('|Img]) :- getMainMenuImg(24, Img).
+getMainMenuImg(24, ['                                  \\_, \\/ ._\\'|Img]) :- getMainMenuImg(25, Img).
+getMainMenuImg(25, ['                                   `._,\\/ ._\\'|Img]) :- getMainMenuImg(26, Img).
+getMainMenuImg(26, ['                                     `._// ./`-._'|Img]) :- getMainMenuImg(27, Img).
+getMainMenuImg(27, ['                                       `-._-_-_.-\''|Img]) :- getMainMenuImg(28, Img).
+getMainMenuImg(28, [''|Img]) :- getMainMenuImg(29, Img).
+getMainMenuImg(29, [''|Img]) :- getMainMenuImg(30, Img).
+getMainMenuImg(30, ['                                      (P)lay'|Img]) :- getMainMenuImg(31, Img).
+getMainMenuImg(31, ['                                      (Q)uit'|Img]) :- getMainMenuImg(32, Img).
+getMainMenuImg(32, [''|Img]) :- getMainMenuImg(33, Img).
+getMainMenuImg(33, [''|Img]).

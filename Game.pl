@@ -577,3 +577,39 @@ valid_moves(GameState, ListOfMoves) :-
         move(GameState, (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _),
         ListOfMoves
     ).
+
+% Prompt the user until a valid option is entered, only checks first letter
+% read_valid_option_first_char(ValidOptions, Prompt, SelectedOption)
+% - ValidOptions: Only lower case single letters, ex.: ['a','b'].
+read_valid_option_first_char(ValidOptions, Prompt, SelectedOption) :-
+    repeat,
+    write(Prompt),
+    get_char(Input),
+    skip_line,
+    char_to_lower(Input, Option),
+    (
+        member(Option, ValidOptions) ->  nth1(SelectedOption, ValidOptions, Option), !
+        ; write('Option not valid. Please try again.'), nl, fail
+    ).
+
+
+% Converts a single letter char to lower case
+% char_to_lower(Char, Lower case char)
+char_to_lower(Char, Char) :- 
+    char_code('a', A),
+    char_code(Char, Code),
+    char_code('z', Z),
+    A =< Code,
+    Code =< Z.
+
+char_to_lower(Char, Lower) :-
+    char_code('a', LowerA),
+    char_code('A', A),
+    char_code(Char, Code),
+    char_code('Z', Z),
+    A =< Code,
+    Code =< Z,
+    LowerCode is (Code - A + LowerA),
+    char_code(Lower, LowerCode).
+
+char_to_lower(Char, Char).
