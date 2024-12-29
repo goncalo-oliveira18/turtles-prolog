@@ -600,7 +600,7 @@ char_to_lower(Char, Char) :-
     char_code(Char, Code),
     char_code('z', Z),
     A =< Code,
-    Code =< Z.
+    Code =< Z, !.
 
 char_to_lower(Char, Lower) :-
     char_code('a', LowerA),
@@ -610,6 +610,54 @@ char_to_lower(Char, Lower) :-
     A =< Code,
     Code =< Z,
     LowerCode is (Code - A + LowerA),
-    char_code(Lower, LowerCode).
+    char_code(Lower, LowerCode), !.
 
 char_to_lower(Char, Char).
+
+play :-
+    getMainMenuImg(Img),
+    drawImage(Img),
+    read_valid_option_first_char(['p','q'], 'What do you want to do?: ', Option),
+    player_menu_1(Option), !.
+
+player_menu_1(2) :- !.
+player_menu_1(1) :-
+    getPlayerMenuImg('1', Img),
+    drawImage(Img),
+    read_valid_option_first_char(['h','c'], 'Choose player 1: ', Option),
+    player_menu_2(Option), !.
+
+player_menu_2(2) :- 
+    read_valid_option_first_char(['1','2','3'], 'Choose player 1 dificulty level (1 - 3): ', Option),
+    Player1 is (Option + 2),
+    player_menu_2(Player1), !.
+
+player_menu_2(Player1) :-
+    getPlayerMenuImg('2', Img),
+    drawImage(Img),
+    read_valid_option_first_char(['h','c'], 'Choose player 2: ', Option),
+    board_menu(Player1, Option), !.
+
+board_menu(Player1, 2) :-
+    read_valid_option_first_char(['1','2','3'], 'Choose player 2 dificulty level (1 - 3): ', Option),
+    Player2 is (Option + 2),
+    board_menu(Player1, Player2), !.
+
+board_menu(Player1, Player2) :-
+    getBoardMenuImg(Player1, Player2, Img),
+    drawImage(Img),
+    % TODO - The code below this line is just copied from the slides, not working for now, just for safekeeping
+    initial_state(GameState-Player),
+    display_game(GameState-Player),
+    game_cycle(GameState-Player).
+
+game_cycle(GameState-Player):-
+    game_over(GameState, Winner), !,
+    congratulate(Winner).
+
+game_cycle(GameState-Player):-
+    choose_move(GameState, Player, Move),
+    move(GameState, Move, NewGameState),
+    next_player(Player, NextPlayer), % could be done in move/3
+    display_game(NewGameState-NextPlayer), !,
+    game_cycle(NewGameState-NextPlayer).

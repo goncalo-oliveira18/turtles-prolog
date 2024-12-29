@@ -338,6 +338,8 @@ getGrounImg(2, ['     /            /'|Img]) :- getGrounImg(3, Img).
 getGrounImg(3, ['   /            /'|Img]) :- getGrounImg(4, Img).
 getGrounImg(4, [' /___________ /']).
 
+% getMainMenuImg(Image)
+% Gets the main menu image.
 getMainMenuImg(Img) :- getMainMenuImg(1, Img).
 getMainMenuImg(1, ['      ___           ___           ___           ___           ___       ___           ___     '|Img]) :- getMainMenuImg(2, Img).
 getMainMenuImg(2, ['     /\\  \\         /\\__\\         /\\  \\         /\\  \\         /\\__\\     /\\  \\         /\\  \\    '|Img]) :- getMainMenuImg(3, Img).
@@ -372,3 +374,286 @@ getMainMenuImg(30, ['                                      (P)lay'|Img]) :- getM
 getMainMenuImg(31, ['                                      (Q)uit'|Img]) :- getMainMenuImg(32, Img).
 getMainMenuImg(32, [''|Img]) :- getMainMenuImg(33, Img).
 getMainMenuImg(33, [''|Img]).
+
+% getPlayerMenuImg(Player, Img)
+% Gets the player menu image with the player number on it.
+getPlayerMenuImg(Player, Img) :- getPlayerMenuImg(1, Player, Img).
+getPlayerMenuImg(1, Player, ['                           ________________'|Img]) :- getPlayerMenuImg(2, Player, Img).
+getPlayerMenuImg(2, Player, ['                       _,-\'\'######:@@@@@@@@`-._'|Img]) :- getPlayerMenuImg(3, Player, Img).
+getPlayerMenuImg(3, Player, ['                   _,-\'## `.##### ;@@@@@@@,#`. `-._'|Img]) :- getPlayerMenuImg(4, Player, Img).
+getPlayerMenuImg(4, Player, ['                __/#####,\'  `------------\'\\###\\_   `._'|Img]) :- getPlayerMenuImg(5, Player, Img).
+getPlayerMenuImg(5, Player, [Str|Img]) :- atom_concat('     ____      /___ `-\'~  _/   Player  ', Player, Partial), atom_concat(Partial, '   \\####\\  _\'#`.', Str), getPlayerMenuImg(6, Player, Img).
+getPlayerMenuImg(6, _, [' ,--\'___ `---._____\\\' `;,/                  `####`;####;'|Img]) :- getPlayerMenuImg(7, _, Img).
+getPlayerMenuImg(7, _, ['|.<~(0)~   `  .  ,  )  ;`       (H)uman       `:~  \\###`.'|Img]) :- getPlayerMenuImg(8, _, Img).
+getPlayerMenuImg(8, _, ['|  \\ ~~  ;    ; ;  / /.\'       (C)omputer       \\   ~\\,\'\\`.'|Img]) :- getPlayerMenuImg(9, _, Img).
+getPlayerMenuImg(9, _, ['`-----\'   ,  _     |:::.                        |___,\' \\\\\\ ;'|Img]) :- getPlayerMenuImg(10, _, Img).
+getPlayerMenuImg(10, _, ['  `-----.___,---.__\\_:::`-----         ------\'::| ::::\\_\\\\/'|Img]) :- getPlayerMenuImg(11, _, Img).
+getPlayerMenuImg(11, _, ['         /     `-.___\\__:    | ::::::::|   :::___\\,---\' )~'|Img]) :- getPlayerMenuImg(12, _, Img).
+getPlayerMenuImg(12, _, ['        ( )  "  (     / `------\'~~~~~~`------\' )  )     ;'|Img]) :- getPlayerMenuImg(13, _, Img).
+getPlayerMenuImg(13, _, ['         ; (  " )    (       /            \\ "  \\  \\_-    \\_'|Img]) :- getPlayerMenuImg(14, _, Img).
+getPlayerMenuImg(14, _, ['         `,) .   ;   : )  ; ;              ;    ;   \\  -\'  \\'|Img]) :- getPlayerMenuImg(15, _, Img).
+getPlayerMenuImg(15, _, ['        {=      ,\'   `, (   \\             ,\'\'\' /     ;  -  ;|'|Img]) :- getPlayerMenuImg(16, _, Img).
+getPlayerMenuImg(16, _, ['         ~~~~~~~\'    _`.  "  ;   ~~~~~~~  `vvv-\'     \\/\\/\\/`\''|Img]) :- getPlayerMenuImg(17, _, Img).
+getPlayerMenuImg(17, _, ['                    {= _____;'|Img]) :- getPlayerMenuImg(18, _, Img).
+getPlayerMenuImg(18, _, ['                     ~~~~~~~                        ~~~~~~~~'|Img]) :- getPlayerMenuImg(19, _, Img).
+getPlayerMenuImg(19, _, [''|Img]) :- getPlayerMenuImg(20, _, Img).
+getPlayerMenuImg(20, _, [''|Img]).
+
+% getPlayerMenuImg(Player, Img)
+% Gets the player menu image with the player number on it.
+getBoardMenuImg(Player1, Player2, Img) :- getBoardMenuImg(1, Player1, Player2, Img).
+getBoardMenuImg(1, Player1, Player2, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Img).
+getBoardMenuImg(2, Player1, Player2, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Img).
+getBoardMenuImg(3, Player1, Player2, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Img).
+getBoardMenuImg(4, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Img).
+getBoardMenuImg(5, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Img).
+getBoardMenuImg(6, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Img).
+getBoardMenuImg(7, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Img).
+getBoardMenuImg(8, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Img).
+getBoardMenuImg(9, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Img).
+getBoardMenuImg(10, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Img).
+getBoardMenuImg(11, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Img).
+getBoardMenuImg(12, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Img).
+getBoardMenuImg(13, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Img).
+getBoardMenuImg(14, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Img).
+getBoardMenuImg(15, Player1, Player2, ['    (  <\')=<   (                ,/..                         )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Img).
+getBoardMenuImg(16, Player1, Player2, ['     )     (    )             <\')   `=<                )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Img).
+getBoardMenuImg(17, Player1, Player2, ['    (       )  (               ``\\```                 (      )          '|Img]) :- getBoardMenuImg(18, Player1, Player2, Img).
+getBoardMenuImg(18, Player1, Player2, ['_____)_____(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(19, Player1, Player2, Img).
+getBoardMenuImg(19, Player1, Player2, [''|Img]) :- getBoardMenuImg(20, Player1, Player2, Img).
+getBoardMenuImg(20, Player1, Player2, [''|Img]).
+
+% getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
+% Gets the N line of the Players characters in the Board Menu Image.
+getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line) :-
+    getPlayerLine(N, Player1, Str1),
+    getPlayerLine(N, Player2, Str2),
+    atom_concat(StartStr, Str1, Partial1),
+    atom_concat(Partial1, MiddleStr, Partial2),
+    atom_concat(Partial2, Str2, Partial3),
+    atom_concat(Partial3, EndStr, Line).
+
+% getPlayerLine(Line number, Player, Line)
+% Gets the player's image's line.
+getPlayerLine(1, 1, '                   ').
+getPlayerLine(2, 1, '          |\\       ').
+getPlayerLine(3, 1, '           \\\\      ').
+getPlayerLine(4, 1, '      .-"""-||     ').
+getPlayerLine(5, 1, '     / _\\__ ||     ').
+getPlayerLine(6, 1, '     |/____`||     ').
+getPlayerLine(7, 1, '     ((__,__)|     ').
+getPlayerLine(8, 1, '      |  __.\'/     ').
+getPlayerLine(9, 1, '      \'.(_).\'      ').
+getPlayerLine(10, 1, '                   ').
+getPlayerLine(11, 1, '                   ').
+
+getPlayerLine(1, 3, '   _____________   ').
+getPlayerLine(2, 3, '  |  _________  |  ').
+getPlayerLine(3, 3, '  | |         | |  ').
+getPlayerLine(4, 3, '  | |  O   O  | |  ').
+getPlayerLine(5, 3, '  | |  \\___/  | |  ').
+getPlayerLine(6, 3, '  | |__     __| |  ').
+getPlayerLine(7, 3, '  |____|\\_/|____|  ').
+getPlayerLine(8, 3, '    ___|/ \\|___    ').
+getPlayerLine(9, 3, '   / ********* \\   ').
+getPlayerLine(10, 3, ' /  ***********  \\ ').
+getPlayerLine(11, 3, '-------------------').
+
+getPlayerLine(1, 4, '   _____________   ').
+getPlayerLine(2, 4, '  |  _________  |  ').
+getPlayerLine(3, 4, '  | |         | |  ').
+getPlayerLine(4, 4, '  | |  o   o  | |  ').
+getPlayerLine(5, 4, '  | |   ___   | |  ').
+getPlayerLine(6, 4, '  | |__     __| |  ').
+getPlayerLine(7, 4, '  |____|\\_/|____|  ').
+getPlayerLine(8, 4, '    ___|/ \\|___    ').
+getPlayerLine(9, 4, '   / ********* \\   ').
+getPlayerLine(10, 4, ' /  ***********  \\ ').
+getPlayerLine(11, 4, '-------------------').
+
+getPlayerLine(1, 5, '   _____________   ').
+getPlayerLine(2, 5, '  |  _________  |  ').
+getPlayerLine(3, 5, '  | |         | |  ').
+getPlayerLine(4, 5, '  | |  \\   /  | |  ').
+getPlayerLine(5, 5, '  | |   ___   | |  ').
+getPlayerLine(6, 5, '  | |__     __| |  ').
+getPlayerLine(7, 5, '  |____|\\_/|____|  ').
+getPlayerLine(8, 5, '    ___|/ \\|___    ').
+getPlayerLine(9, 5, '   / ********* \\   ').
+getPlayerLine(10, 5, ' /  ***********  \\ ').
+getPlayerLine(11, 5, '-------------------').
+
+/*
+                           ________________
+                       _,-''######:@@@@@@@@`-._
+                   _,-'## `.##### ;@@@@@@@,#`. `-._
+                __/#####,'  `------------'\###\_   `._
+     ____      /___ `-'~  _/!!!!!/###;!!!!!\####\  _'#`.
+ ,--'___ `---._____\' `;,/!!!!!/#####\ !!!!!`####`;####;
+|.<~(0)~   `  .  ,  )  ;`-----'-------`-------`:~  \###`.
+|  \ ~~  ;    ; ;  / /.'llll |@@@@@@@@@| #######\   ~\,'\`.
+`-----'   ,  _     |:::.llll |@@@@@@@@@| #######|___,' \\\ ;
+  `-----.___,---.__\_:::`-----'       `------'::| ::::\_\\/
+         /     `-.___\__:    | ::::::::|   :::___\,---' )~
+        ( )  "  (     / `------'~~~~~~`------' )  )     ;
+         ; (  " )    (       /            \ "  \  \_-    \_
+         `,) .   ;   : )  ; ;              ;    ;   \  -'  \
+        {=      ,'   `, (   \             ,''' /     ;  -  ;|
+         ~~~~~~~'    _`.  "  ;   ~~~~~~~  `vvv-'     \/\/\/`'
+                    {= _____;
+                     ~~~~~~~                        ~~~~~~~~
+*/
+/*
+                           ________________
+                       _,-''######:@@@@@@@@`-._
+                   _,-'## `.##### ;@@@@@@@,#`. `-._
+                __/#####,'  `------------'\###\_   `._
+     ____      /___ `-'~  _/               \####\  _'#`.
+ ,--'___ `---._____\' `;,/                  `####`;####;
+|.<~(0)~   `  .  ,  )  ;`                     `:~  \###`.
+|  \ ~~  ;    ; ;  / /.'                        \   ~\,'\`.
+`-----'   ,  _     |:::.                        |___,' \\\ ;
+  `-----.___,---.__\_:::`-----         ------'::| ::::\_\\/
+         /     `-.___\__:    | ::::::::|   :::___\,---' )~
+        ( )  "  (     / `------'~~~~~~`------' )  )     ;
+         ; (  " )    (       /            \ "  \  \_-    \_
+         `,) .   ;   : )  ; ;              ;    ;   \  -'  \
+        {=      ,'   `, (   \             ,''' /     ;  -  ;|
+         ~~~~~~~'    _`.  "  ;   ~~~~~~~  `vvv-'     \/\/\/`'
+                    {= _____;
+                     ~~~~~~~                        ~~~~~~~~
+*/
+/*
+                           ________________
+                       _,-''######:@@@@@@@@`-._
+                   _,-'## `.##### ;@@@@@@@,#`. `-._
+                __/#####,'  `------------'\###\_   `._
+     ____      /___ `-'~  _/   Player  N   \####\  _'#`.
+ ,--'___ `---._____\' `;,/                  `####`;####;
+|.<~(0)~   `  .  ,  )  ;`       (H)uman       `:~  \###`.
+|  \ ~~  ;    ; ;  / /.'       (C)omputer       \   ~\,'\`.
+`-----'   ,  _     |:::.                        |___,' \\\ ;
+  `-----.___,---.__\_:::`-----         ------'::| ::::\_\\/
+         /     `-.___\__:    | ::::::::|   :::___\,---' )~
+        ( )  "  (     / `------'~~~~~~`------' )  )     ;
+         ; (  " )    (       /            \ "  \  \_-    \_
+         `,) .   ;   : )  ; ;              ;    ;   \  -'  \
+        {=      ,'   `, (   \             ,''' /     ;  -  ;|
+         ~~~~~~~'    _`.  "  ;   ~~~~~~~  `vvv-'     \/\/\/`'
+                    {= _____;
+                     ~~~~~~~                        ~~~~~~~~
+*/
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         .               `         /
+                          .    ,../...       .
+          .                .  /       `\  /  .
+     \    .        o         < '  )     =<
+     /\  .                    \ \      /  \   .  __
+   >=)'>                       `'\'"'"'         /o \/
+     \/ .    /         o              /,        \__/\    .:/
+     /   .  /--\ /         /         <')=<     .      ,,///;,   ,;/
+                                                     ::::::::;;\\\
+             \            \_/            .            ''\\\\\'' ';\
+    (                      \              .   __
+     )                                       <'_><          (
+    (          (                ,/..          `              )
+     )     (    )             <')   `=<                )    (
+    (       )  (               ``\```                 (      )
+_____)_____(____)______________________________________)____(___________
+*/
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        .         PLAYER  1                PLAYER  2         .  __      
+            *********************    *********************     /o \/    
+         .  *********************    *********************     \__/\    
+     \   .  *********************    *********************              
+     /\ .   *********************    *********************              
+   >=)'>    *********************    *********************              
+     \/     ********************* VS *********************  .           
+     /      *********************    *********************   .   __     
+            *********************    *********************      <'_><   
+            *********************    *********************       `      
+    (       *********************    *********************              
+     )  /,  *********************    *********************  (           
+    (  <')=<   (                ,/..                         )          
+     )     (    )             <')   `=<                )    (           
+    (       )  (               ``\```                 (      )          
+_____)_____(____)______________________________________)____(___________
+*/
+/*
+
+            |\
+             \\
+        .-"""-||
+       / _\__ ||
+       |/____`||
+       ((__,__)|
+        |  __.'/
+        '.(_).'
+
+
+*/
+/*
+   _____________   
+  |  _________  |  
+  | |         | |  
+  | |  O   O  | |  
+  | |  \___/  | |  
+  | |__     __| |  
+  |____|\_/|____|  
+    ___|/ \|___    
+   / ********* \   
+ /  ***********  \ 
+-------------------
+*/
+/*
+   _____________ 
+  |  _________  |
+  | |         | |
+  | |  o   o  | |
+  | |   ___   | |
+  | |__     __| |
+  |____|\_/|____|
+    ___|/ \|___
+   / ********* \  
+ /  ***********  \
+-------------------
+*/
+
+/*
+   _____________ 
+  |  _________  |
+  | |         | |
+  | |  \   /  | |
+  | |   ___   | |
+  | |__     __| |
+  |____|\_/|____|
+    ___|/ \|___
+   / ********* \  
+ /  ***********  \
+-------------------
+*/
+
+
+/*
+                                     )
+                            )      ((     (
+                           (        ))     )
+                    )       )      //     (
+               _   (        __    (     ~->>
+        ,-----' |__,_~~___<'__`)-~__--__-~->> <
+        | //  : | -__   ~__ o)____)),__ - '> >-  >
+        | //  : |- \_ \ -\_\ -\ \ \ ~\_  \ ->> - ,  >>
+        | //  : |_~_\ -\__\ \~'\ \ \, \__ . -<-  >>
+        `-----._| `  -__`-- - ~~ -- ` --~> >
+         _/___\_    //)_`//  | ||]
+   _____[_______]_[~~-_ (.L_/  ||
+  [____________________]' `\_,/'/
+    ||| /          |||  ,___,'./
+    ||| \          |||,'______|
+    ||| /          /|| I==||
+    ||| \       __/_||  __||__
+-----||-/------`-._/||-o--o---o---
+  ~~~~~'
+*/
