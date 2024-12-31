@@ -69,7 +69,7 @@ print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingH
     nl.
 
 test_evaluate_valid_move :-
-    GameConfig = ('H/H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4),
     initial_state_3(GameConfig, (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
     display_game((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
     MovingTurtle = (2, 1, 1, '7', 1), % Define the turtle being moved
@@ -103,7 +103,7 @@ nl,
 % Tests the valid_moves predicate and prints all valid moves.
 test_valid_moves :-
     % Initialize game configuration
-    GameConfig = ('H/H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4),
     initial_state_8(GameConfig, GameState),
     display_game(GameState),
     % Find all possible moves for the current player
@@ -131,7 +131,7 @@ print_move((Game, _, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Pla
 % Tests the move predicate by attempting specific moves and displaying the result.
 test_move :-
     % Initialize game configuration
-    GameConfig = ('H/H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4),
     initial_state_9(GameConfig, 
         (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
@@ -182,7 +182,7 @@ test_move :-
 % Tests a sequence of moves on a local list variable and updates the game state accordingly.
 test_moves :-
     % Initialize game configuration
-    GameConfig = ('H/H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4),
     initial_state_8(GameConfig, 
         (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
@@ -232,7 +232,7 @@ apply_moves([Move | RestMoves], GameState) :-
 % Tests the choose_move predicate by simulating a game state and prompting user input.
 test_choose_move :-
     % Initialize game configuration
-    GameConfig = ('H/H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4),
     initial_state_8(GameConfig, GameState),
     display_game(GameState),
     % Find and print all valid moves
