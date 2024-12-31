@@ -241,3 +241,24 @@ test_choose_move :-
     % Allow user to choose a move
     choose_move(GameState, 1, Move),
     format("Chosen move: ~w~n", [Move]).
+
+
+% Test cases
+run_tests :-
+    % Test 1: Human player
+    GameConfig1 = ('H'-'H', 2, 4),
+    initial_state(GameConfig1, GameState1),
+    (is_human(GameState1) -> write('Test 1: Human player: true'), nl; write('Test 1: Human player: false'), nl),
+    (level(GameState1, Level1) -> write('Test 1: AI level: '), write(Level1), nl; write('Test 1: AI level: none'), nl),
+
+    % Test 2: AI level 1
+    GameConfig2 = ('AI1'-'H', 2, 4),
+    initial_state(GameConfig2, GameState2),
+    (is_human(GameState2) -> write('Test 2: Human player: true'), nl; write('Test 2: Human player: false'), nl),
+    (level(GameState2, Level2) -> write('Test 2: AI level: '), write(Level2), nl; write('Test 2: AI level: none'), nl),
+
+    % Test 3: AI level 2
+    GameConfig3 = ('AI2'-'H', 2, 4),
+    initial_state(GameConfig3, GameState3),
+    (is_human(GameState3) -> write('Test 3: Human player: true'), nl; write('Test 3: Human player: false'), nl),
+    (level(GameState3, Level3) -> write('Test 3: AI level: '), write(Level3), nl; write('Test 3: AI level: none'), nl).

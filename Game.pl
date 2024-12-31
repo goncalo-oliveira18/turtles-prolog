@@ -1,5 +1,6 @@
 :- ensure_loaded('./utils.pl').
 :- ensure_loaded('./view.pl').
+:- use_module(library(random)).
 
 %play :- getGameImg([], 2, _, 4, Img), drawImage(Img).
 
@@ -8,7 +9,7 @@ example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1
 initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
 
 %GameConfig = (GameType, Length, Depth)
-%GameState = (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)
+%GameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)
 %View = 'right' or 'left'
 initial_state((GameType,Length,Depth), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
@@ -689,7 +690,7 @@ board_menu(Player1, Player2) :-
     getBoardMenuImg(Player1, Player2, Img),
     drawImage(Img),
     % TODO - The code below this line is just copied from the slides, not working for now, just for safekeeping
-    GameConfig = ('H'-'H', 2, 4),
+    GameConfig = ('H'-'AI2', 2, 4),
     initial_state(GameConfig, GameState),
     display_game(GameState),
     game_cycle(GameState).
@@ -699,7 +700,8 @@ game_cycle(GameState):-
     write('Winner: '), write(Winner), nl.
 
 game_cycle(GameState):-
-    choose_move(GameState,1, Move),
+    level(GameState, Level),
+    choose_move(GameState,Level, Move),
     move(GameState, Move, NewGameState),
     display_game(NewGameState), !,
     game_cycle(NewGameState).
@@ -710,7 +712,8 @@ game_cycle(GameState):-
 % - GameState: Current game state as a tuple.
 % - Level: Used for AI levels).
 % - Move: The move chosen by the player.
-choose_move(GameState, Level, Move) :-
+choose_move(GameState, _, Move) :-
+    is_human(GameState),
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
     
@@ -726,6 +729,15 @@ choose_move(GameState, Level, Move) :-
     ;   write('Invalid choice. Please try again.'), nl, fail
     ).
 
+choose_move(GameState, 1, Move) :-
+    \+is_human(GameState),
+    % Get all valid moves
+    valid_moves(GameState, ListOfMoves),
+    random_select(Move, ListOfMoves, _).
+
+choose_move(GameState, 2, Move) :-
+    \+is_human(GameState),
+    write('LEVEL 2').
 
 % display_moves/2
 % Displays all valid moves with an index.
@@ -738,3 +750,9 @@ display_moves([Move | Rest], Index) :-
     NextIndex is Index + 1,
     display_moves(Rest, NextIndex).
 
+level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _), 0).
+level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
+level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _), 2).
+
+% is_human receives a GameState and determines if the left element of GameType is 'H'
+is_human(_, 'H'-_, _, _, _, _, _, _, _, _, _, _).
