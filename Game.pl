@@ -221,31 +221,40 @@ append_to_player([(_,_,_,Piece,2) | Rest], PlayerOneAvailablePieces, PlayerTwoAv
 
 
 
-% Wrapper: Counts scores for each player based on leaving pieces.
-% This predicate simplifies the call by initializing accumulators for Player 1 and Player 2 scores.
+% Wrapper: Calculates the score for a player and collects opponent's available pieces.
+% This predicate initializes accumulators for scores and collected pieces, simplifying the recursive call.
 % Parameters:
 % - LeavingPieces: List of pieces leaving the board, each represented as (X, Y, Z, Piece, Player).
-% - PlayerOneScore: The final score for Player 1 after counting all pieces.
-% - PlayerTwoScore: The final score for Player 2 after counting all pieces.
-count_scores(LeavingPieces, PlayerOneScore, PlayerTwoScore) :-
-    count_scores(LeavingPieces, 0, PlayerOneScore, 0, PlayerTwoScore).
+% - PlayerFinishLine: The finish line being evaluated (1 for Player 1's Finish Line, 2 for Player 2's Finish Line).
+% - PlayerScore: The final score for the player after evaluation.
+% - OpponentAvailablePieces: The list of opponent pieces that crossed the evaluated finish line.
+score_and_collect_pieces(LeavingPieces, PlayerFinishLine, PlayerScore, OpponentAvailablePieces) :-
+    score_and_collect_pieces(LeavingPieces, PlayerFinishLine, 0, [], PlayerScore, OpponentAvailablePieces).
 
-% Internal: Uses accumulators to count scores recursively.
-% Base case: When no pieces are left, return the accumulated scores.
-count_scores([], P1, P1, P2, P2).
+% Base case: When no pieces are left to evaluate, return the accumulated score and opponent pieces.
+score_and_collect_pieces([], _, PlayerScore, OpponentAvailablePieces, PlayerScore, OpponentAvailablePieces).
 
-% Recursive case: Handles pieces belonging to Player 1.
-% If the current piece belongs to Player 1, increment the Player 1 accumulator and continue recursion.
-count_scores([(_, _, _, _, 1) | Rest], P1Acc, P1, P2Acc, P2) :-
-    P1Next is P1Acc + 1,
-    count_scores(Rest, P1Next, P1, P2Acc, P2).
+% Case: A piece from Player 1 crosses Player 1's Finish Line.
+% Increment Player 1's score and continue recursion.
+score_and_collect_pieces([(_, _, _, _, 1) | Rest], 1, PlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces) :-
+    NextPlayerScoreAcc is PlayerScoreAcc + 1,
+    score_and_collect_pieces(Rest, 1, NextPlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces).
 
-% Recursive case: Handles pieces belonging to Player 2.
-% If the current piece belongs to Player 2, increment the Player 2 accumulator and continue recursion.
-% Parameters:
-count_scores([(_, _, _, _, 2) | Rest], P1Acc, P1, P2Acc, P2) :-
-    P2Next is P2Acc + 1,
-    count_scores(Rest, P1Acc, P1, P2Next, P2).
+% Case: A piece from Player 2 crosses Player 1's Finish Line.
+% Add the piece to the opponent's available pieces list and continue recursion.
+score_and_collect_pieces([(_, _, _, P, 2) | Rest], 1, PlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces) :-
+    score_and_collect_pieces(Rest, 1, PlayerScoreAcc, [P | OpponentAvailablePiecesAcc], PlayerScore, OpponentAvailablePieces).
+
+% Case: A piece from Player 2 crosses Player 2's Finish Line.
+% Increment Player 2's score and continue recursion.
+score_and_collect_pieces([(_, _, _, _, 2) | Rest], 2, PlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces) :-
+    NextPlayerScoreAcc is PlayerScoreAcc + 1,
+    score_and_collect_pieces(Rest, 2, NextPlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces).
+
+% Case: A piece from Player 1 crosses Player 2's Finish Line.
+% Add the piece to the opponent's available pieces list and continue recursion.
+score_and_collect_pieces([(_, _, _, P, 1) | Rest], 2, PlayerScoreAcc, OpponentAvailablePiecesAcc, PlayerScore, OpponentAvailablePieces) :-
+    score_and_collect_pieces(Rest, 2, PlayerScoreAcc, [P | OpponentAvailablePiecesAcc], PlayerScore, OpponentAvailablePieces).
 
 % switch_player/2
 % Switches the player based on the current player.
@@ -324,7 +333,7 @@ move((Game, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
-    TargetStackWeightAbove < PieceWeight,
+    TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
 
@@ -404,7 +413,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
-    TargetStackWeightAbove < PieceWeight,
+    TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
 
@@ -436,7 +445,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     switch_player(CurrentPlayer, NextPlayer).
 
 
-% Case when the turtle is leaving the board but not scoring 
+% Case when the turtle is leaving the board but not scoring
 move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
      (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
@@ -449,8 +458,7 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     % Generate possible movement options
     (
         (NewX is X - 1, NewX == 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =:= Length + 1, NewZ = Z);  % Move right
-        (NewZ is Z - 1, NewZ == 0, NewX = X)          % Move backward
+        (NewX is X + 1, NewX =:= Length + 1, NewZ = Z)  % Move right
     ),
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -469,17 +477,19 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     switch_player(CurrentPlayer, NextPlayer).
 
 
-% Case when the turtle is leaving the board and involves scoring
+% Case when the turtle is crossing Player One's Finish Line
 move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
       (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
-     (NewGame, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, Length, Depth, NextPlayer, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
     X > 0, Y > 0, X =< Length, Y =< Depth,
+    
+    % Cross Player One's Finish Line
     NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
-
+  
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
     evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
@@ -493,17 +503,56 @@ move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAva
     LeavingPieces = [(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove],
 
     % Count scores for each player
-    count_scores(LeavingPieces, PlayerOneIncrement, PlayerTwoIncrement),
+    score_and_collect_pieces(LeavingPieces, 1, PlayerOneIncrement, PlayerTwoAvailablePiecesIncrement),
 
     % Update scores
     NewPlayerOneScore is PlayerOneScore + PlayerOneIncrement,
-    NewPlayerTwoScore is PlayerTwoScore + PlayerTwoIncrement,
+    append(PlayerTwoAvailablePieces, PlayerTwoAvailablePiecesIncrement, NewPlayerTwoAvailablePieces),
 
     % Final updated game state
     NewGame = UpdatedGame,
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
     switch_player(CurrentPlayer, NextPlayer).
+
+% Case when the turtle is crossing Player Two's Finish Line
+move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+     (NewGame, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    
+    % Cross Player Two's Finish Line
+    NewZ is Z - 1, NewZ == 0, NewX = X,
+  
+    % Evaluate the move validity
+    char_to_int(Piece, PieceWeight),
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    StackWeightAbove < PieceWeight,
+    NewHeight is 1,
+
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    % Combine leaving pieces
+    LeavingPieces = [(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove],
+
+    % Count scores for each player
+    score_and_collect_pieces(LeavingPieces, 2, PlayerTwoIncrement, PlayerOneAvailablePiecesIncrement),
+
+    % Update scores
+    NewPlayerTwoScore is PlayerTwoScore + PlayerTwoIncrement,
+    append(PlayerOneAvailablePieces, PlayerOneAvailablePiecesIncrement, NewPlayerOneAvailablePieces),
+
+    % Final updated game state
+    NewGame = UpdatedGame,
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+    switch_player(CurrentPlayer, NextPlayer).
+
 
 
 % Case when the piece is not yet on the board for Player 2 and the desired position is empty
@@ -514,7 +563,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
     between(1, Length, NewX), % Generates values for NewX dynamically
-    NewZ is 1,
+    NewZ is Depth,
     % Evaluate whether the move to the target position is valid
     evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), 1000, 0, 0, [], [],0),
     NewHeight is 1,
@@ -532,7 +581,7 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
     between(1, Length, NewX), % Generates values for NewX dynamically
-    NewZ is 1,
+    NewZ is Depth,
 
     char_to_int(Piece, PieceWeight),
 
@@ -545,9 +594,9 @@ move((Game, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
-    TargetStackWeightAbove < PieceWeight,
+    TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is NewX,
-    NewNextPieceZ is NewZ + 1,
+    NewNextPieceZ is NewZ - 1,
 
     move((Game, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
          (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
