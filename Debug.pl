@@ -65,8 +65,8 @@ print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingH
 
 test_evaluate_valid_move :-
     GameConfig = ('H/H', 2, 4),
-    initial_state_3(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+    initial_state_3(GameConfig, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
     MovingTurtle = (2, 1, 1, '7', 1), % Define the turtle being moved
     TargetX = 2, % Define the target X position
     TargetZ = 2, % Define the target Z position
@@ -111,7 +111,7 @@ test_valid_moves :-
 % Displays the new game state in a user-friendly way, including the last moves made.
 % Parameters:
 % - GameState: The resulting game state after a move.
-print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)) :-
+print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)) :-
     format("Game State After Move:~n", []),
     format("Board: ~w~n", [Game]),
     format("Board Dimensions - Length: ~w, Depth: ~w~n", [Length, Depth]),
@@ -119,19 +119,7 @@ print_move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, Player
     format("Player 1 Available Pieces: ~w~n", [PlayerOneAvailablePieces]),
     format("Player 2 Available Pieces: ~w~n", [PlayerTwoAvailablePieces]),
     format("Scores - Player 1: ~w, Player 2: ~w~n", [PlayerOneScore, PlayerTwoScore]),
-    format("Last Moves:~n", []),  % Prints a header for LastMoves
-    print_last_moves(LastMoves).  % Call another predicate to handle the printing of LastMoves.
-
-% print_last_moves/1
-% Prints the list of LastMoves in a readable format.
-% Parameters:
-% - LastMoves: A list of moves made so far.
-print_last_moves([]) :-
-    format("No moves have been made yet.~n", []).
-
-print_last_moves([(X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player) | Rest]) :-
-    format("Move: ~w~n", [(X, Y, Z, Piece, Player)-(NewX, NewY, NewZ, Piece, Player)]),
-    print_last_moves(Rest).  % Recursively print the rest of the moves.
+    format("Last Game Board Moves: ~w~n", [OldGame]).
 
 
 % test_move/0
@@ -140,10 +128,10 @@ test_move :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
     initial_state_8(GameConfig, 
-        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
     % Display the initial game state
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
     % Define a specific move (from outside the board to a valid position)
     % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
@@ -165,9 +153,9 @@ test_move :-
    %Initial State 8
    %Move = (2,2,3,'4', 1)-(2,2,4,'4',1),
     %Move = (2,1,2,'6', 2)-(2,2,3,'6',2),
-    Move = (2,1,4,'6', 1)-(2,1,5,'6',1),
+    Move = (2,1,4,'6', 1)-(2,2,3,'6',1),
     % Attempt the move
-    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves), 
+    (move((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), 
           Move, NewGameState) ->
         % Print success message and display the new game state
         format("Move was successful: ~w~n", [Move]),
@@ -186,11 +174,11 @@ test_moves :-
     % Initialize game configuration
     GameConfig = ('H/H', 2, 4),
     initial_state_8(GameConfig, 
-        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+        (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
     % Display the initial game state
     format("Initial Game State:~n", []),
-    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)),
+    display_game((Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
     % Define the sequence of moves
     %Initial State 7
@@ -206,7 +194,7 @@ test_moves :-
     ],
 
     % Process the sequence of moves
-    apply_moves(Moves, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, LastMoves)).
+    apply_moves(Moves, (Game, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)).
 
 % apply_moves/2
 % Applies a sequence of moves to the game state.
