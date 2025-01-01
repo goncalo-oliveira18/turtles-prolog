@@ -88,7 +88,7 @@ print_valid_moves(_, []) :-
 
 print_valid_moves(GameState, [Move | Rest]) :-
 nl,
-    Move = (X, Y, Z, Piece, Player)-(NewX, NewHeight, NewZ, Piece, Player),
+    Move = ((X, Y, Z, Piece, Player)-(NewX, NewHeight, NewZ, Piece, Player), _),
     format("Player ~w can move turtle ~w from (X: ~w, Y: ~w, Z: ~w) to (X: ~w, Height: ~w, Z: ~w).~n",
            [Player, Piece, X, Y, Z, NewX, NewHeight, NewZ]),
     % Apply the move to get the new game state
@@ -116,7 +116,7 @@ test_valid_moves :-
 % Displays the new game state in a user-friendly way, including the last moves made.
 % Parameters:
 % - GameState: The resulting game state after a move.
-print_move((Game, _, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)) :-
+print_move((Game, _, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _, _, OldGame)) :-
     format("Game State After Move:~n", []),
     format("Board: ~w~n", [Game]),
     format("Board Dimensions - Length: ~w, Depth: ~w~n", [Length, Depth]),
@@ -139,30 +139,31 @@ test_move :-
     display_game((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
 
     % Define a specific move (from outside the board to a valid position)
-    % Move = (1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer),
+    % Move = ((1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer), 'direct'),
     %Initial State 3
-    %Move = (2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer),
-   % Move = (2, 1, 4, '2', CurrentPlayer)-(3, 1, 4, '2', CurrentPlayer),
-  %Move = (1, 1, 1, '2', CurrentPlayer)-(2, 2, 1, '2', CurrentPlayer),
-   % Move = (0, 0, 0, '5', 1)-(1, 1, 1, '5', 1),
+    %Move = ((2, 1, 4, '7', CurrentPlayer)-(2, 2, 3, '7', CurrentPlayer), 'direct'),
+    % Move = ((2, 1, 4, '2', CurrentPlayer)-(3, 1, 4, '2', CurrentPlayer), 'direct'),
+    %Move = ((1, 1, 1, '2', CurrentPlayer)-(2, 2, 1, '2', CurrentPlayer), 'direct'),
+    % Move = ((0, 0, 0, '5', 1)-(1, 1, 1, '5', 1), 'direct'),
 
-   %Initial state 5
-   %Move = (1, 1, 4, '9', 1)-(2, 1, 4, '9', 1),
-   %Intial state 6
-  % Move = (2,1,4,'4',1)-(2,2,3,'4',1),
+    %Initial state 5
+    %Move = ((1, 1, 4, '9', 1)-(2, 1, 4, '9', 1), 'direct'),
+    %Intial state 6
+    % Move = ((2,1,4,'4',1)-(2,2,3,'4',1), 'direct'),
 
     %Initial state 7
-   % Move = (1,1,3,'4',2)-(1,1,4,'4',2),
-   %Move = (0,0,0,'1', 2)-(1,1,1,'1',2),
+    % Move = ((1,1,3,'4',2)-(1,1,4,'4',2), 'direct'),
+    %Move = ((0,0,0,'1', 2)-(1,1,1,'1',2), 'direct'),
 
-   %Initial State 8
-   %Move = (2,2,3,'4', 1)-(2,2,4,'4',1),
-    %Move = (2,1,2,'6', 2)-(2,2,3,'6',2),
-    %Move = (2,1,4,'6', 1)-(2,2,3,'6',1),
-    %Move = (2,1,4,'6', 1)-(2,1,5,'6',1),
+    %Initial State 8
+    %Move = ((2,2,3,'4', 1)-(2,2,4,'4',1), 'direct'),
+    %Move = ((2,1,2,'6', 2)-(2,2,3,'6',2), 'direct'),
+    %Move = ((2,1,4,'6', 1)-(2,2,3,'6',1), 'direct'),
+    %Move = ((2,1,4,'6', 1)-(2,1,5,'6',1), 'direct'),
 
     %Initial State 9
-    Move = (2,1,3,'9', 1)-(2,1,2,'9',1),
+    Move = ((2,1,3,'9', 1)-(2,1,2,'9',1), 'direct'),
+
 
     % Attempt the move
     (move((Game,GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), 
@@ -194,13 +195,13 @@ test_moves :-
     %Initial State 7
     Moves = [
         %Initial State 7
-        %(0, 0, 0, '1', 2)-(1, 1, 1, '1', 2),
-        %(1, 1, 2, '2', 1)-(1, 1, 1, '2', 1)
+        %((0, 0, 0, '1', 2)-(1, 1, 1, '1', 2), 'direct'),
+        %((1, 1, 2, '2', 1)-(1, 1, 1, '2', 1), 'direct')
 
         %Initial State 8
-        (0, 0, 0, '9', 1)-(2, 1, 1, '9', 1),
-        (0, 0, 0, '4', 2)-(1, 1, 1, '4', 2),
-        (2, 1, 1, '9', 1)-(2, 1, 2, '9', 1)
+        ((0, 0, 0, '9', 1)-(2, 1, 1, '9', 1), 'direct'),
+        ((0, 0, 0, '4', 2)-(1, 1, 1, '4', 2), 'direct'),
+        ((2, 1, 1, '9', 1)-(2, 1, 2, '9', 1), 'direct')
     ],
 
     % Process the sequence of moves

@@ -300,7 +300,7 @@ all_pieces_in_old_game([Piece | Rest], OldGame) :-
 
 % Case when the piece is not yet on the board for Player 1 and the desired position is empty
 move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
+     ((0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'),
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
@@ -318,7 +318,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
 % Case when the piece is not yet on the board for Player 1 but the desired position isn't empty
 move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 
+     ((0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'),
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
@@ -342,7 +342,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     NewNextPieceZ is NewZ + 1,
 
     move((Game, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
-         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+         ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'),
          (GameWithMovement, _, Length, Depth, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore,NewPlayerTwoScore, View, 0, _)),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
@@ -353,7 +353,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
 % Case when there are no pieces to move in the target position 
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
@@ -389,7 +389,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 % Case when target position isn't empty and in the target position there are pieces to move
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
@@ -425,7 +425,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     (
         % Recursive move succeeds
         move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
-             (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
              (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _))
         ->     
 
@@ -450,8 +450,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 
 % Case when the turtle is leaving the board but not scoring
+% Can only be called in a chain reaction
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
@@ -482,8 +483,48 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 
 % Case when the turtle is crossing Player One's Finish Line
+% If the move is direct, Current Player must be Player One
+move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+      ((X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Z, Piece, 1), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    
+    % Cross Player One's Finish Line
+    NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
+  
+    % Evaluate the move validity
+    char_to_int(Piece, PieceWeight),
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    StackWeightAbove < PieceWeight,
+    NewHeight is 1,
+
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, 1) | StackPiecesAbove], Game, UpdatedGame),
+
+    % Combine leaving pieces
+    LeavingPieces = [(X, Y, Z, Piece, 1) | StackPiecesAbove],
+
+    % Count scores for each player
+    score_and_collect_pieces(LeavingPieces, 1, PlayerOneIncrement, PlayerTwoAvailablePiecesIncrement),
+
+    % Update scores
+    NewPlayerOneScore is PlayerOneScore + PlayerOneIncrement,
+    append(PlayerTwoAvailablePieces, PlayerTwoAvailablePiecesIncrement, NewPlayerTwoAvailablePieces),
+
+    % Final updated game state
+    NewGame = UpdatedGame,
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame).
+
+
+% Case when the turtle is crossing Player One's Finish Line
+% If the move is chained, Current Player can be anyone
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
@@ -520,8 +561,47 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     switch_player(CurrentPlayer, NextPlayer).
 
 % Case when the turtle is crossing Player Two's Finish Line
+% If the move is direct, Current Player must be Player Two
+move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+      ((X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Z, Piece, 2), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Y =< Depth,
+    
+    % Cross Player Two's Finish Line
+    NewZ is Z - 1, NewZ == 0, NewX = X,
+  
+    % Evaluate the move validity
+    char_to_int(Piece, PieceWeight),
+    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 2), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    StackWeightAbove < PieceWeight,
+    NewHeight is 1,
+
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, 2) | StackPiecesAbove], Game, UpdatedGame),
+
+    % Combine leaving pieces
+    LeavingPieces = [(X, Y, Z, Piece, 2) | StackPiecesAbove],
+
+    % Count scores for each player
+    score_and_collect_pieces(LeavingPieces, 2, PlayerTwoIncrement, PlayerOneAvailablePiecesIncrement),
+
+    % Update scores
+    NewPlayerTwoScore is PlayerTwoScore + PlayerTwoIncrement,
+    append(PlayerOneAvailablePieces, PlayerOneAvailablePiecesIncrement, NewPlayerOneAvailablePieces),
+
+    % Final updated game state
+    NewGame = UpdatedGame,
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame).
+
+% Case when the turtle is crossing Player Two's Finish Line
+% If the move is chained, Current Player can be anyone
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 
+      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
@@ -561,7 +641,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 % Case when the piece is not yet on the board for Player 2 and the desired position is empty
 move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
+     ((0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
@@ -579,7 +659,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
 
 % Case when the piece is not yet on the board for Player 2 but the desired position isn't empty
 move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     (0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 
+     ((0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'),
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
@@ -602,7 +682,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ - 1,
     move((Game, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
-         (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 
+         ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'),
          (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore,NewPlayerTwoScore, View, 0,_)),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | GameWithMovement],
@@ -619,8 +699,8 @@ valid_moves(GameState, ListOfMoves) :-
     GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _),
     % Use findall to collect all valid moves
     findall(
-        (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer),
-        move(GameState, (X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _),
+        ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'direct'),
+        move(GameState, ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'direct'), _),
         ListOfMoves
     ).
 
