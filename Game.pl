@@ -991,6 +991,13 @@ is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).
 % - GameState: The current state of the game.
 % - Player: The player (1 or 2) for whom the evaluation is being made.
 % - Value: The resulting evaluation score.
+% value/3
+% Evaluates the current game state for a given player and calculates a numerical value
+% indicating how favorable the state is for the player.
+% Parameters:
+% - GameState: The current state of the game.
+% - Player: The player (1 or 2) for whom the evaluation is being made.
+% - Value: The resulting evaluation score.
 value(GameState, 1, Value) :-
     % Extract relevant components for Player 1
     GameState = (Game, _, _, Depth, _, PlayerOneAvailable, _, PlayerOneScore, PlayerTwoScore, _, _, _),
@@ -1008,8 +1015,17 @@ value(GameState, 1, Value) :-
     % Evaluate the number of available pieces remaining for Player 1
     length(PlayerOneAvailable, AvailablePieces),
 
-    % Prioritize scoring points over placing pieces but also consider removing threats
-    Value is PiecesValue + 100 * (PlayerOneScore - PlayerTwoScore) + AvailablePieces + DiversityBonus * 10.
+    % Calculate blocking penalties
+    findall(1, (
+        member((X, Y, Z, Piece, 1), Game),
+        turtles_stack_weight(Game, X, Y, Z, StackWeight),
+        char_to_int(Piece, PieceWeight),
+        StackWeight >= PieceWeight
+    ), BlockPenalties),
+    length(BlockPenalties, BlockPenaltyCount),
+
+    % Prioritize scoring points, advancing multiple pieces, and avoid blocking moves
+    Value is PiecesValue + 120 * (PlayerOneScore - PlayerTwoScore) + AvailablePieces + DiversityBonus * 10 - BlockPenaltyCount * 20.
 
 value(GameState, 2, Value) :-
     % Extract relevant components for Player 2
@@ -1028,9 +1044,17 @@ value(GameState, 2, Value) :-
     % Evaluate the number of available pieces remaining for Player 2
     length(PlayerTwoAvailable, AvailablePieces),
 
-    % Prioritize scoring points over placing pieces but also consider removing threats
-    Value is PiecesValue + 100 * (PlayerTwoScore - PlayerOneScore) + AvailablePieces + DiversityBonus * 10.
+    % Calculate blocking penalties
+    findall(1, (
+        member((X, Y, Z, Piece, 2), Game),
+        turtles_stack_weight(Game, X, Y, Z, StackWeight),
+        char_to_int(Piece, PieceWeight),
+        StackWeight >= PieceWeight
+    ), BlockPenalties),
+    length(BlockPenalties, BlockPenaltyCount),
 
+    % Prioritize scoring points, advancing multiple pieces, and avoid blocking moves
+    Value is PiecesValue + 120 * (PlayerTwoScore - PlayerOneScore) + AvailablePieces + DiversityBonus * 10 - BlockPenaltyCount * 20.
 % evaluate_pieces/5
 % Computes the total evaluation value for all pieces based on their position and weight.
 % Parameters:
@@ -1061,7 +1085,6 @@ evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine
     % Reward higher weights and scoring potential
     ScoreValue is PieceWeight * 20, % Prioritize scoring
 
-    % Tail recursive call
     NewAcc is Acc + ScoreValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
@@ -1075,7 +1098,6 @@ evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine
     DistanceToGoal is abs(Z - GoalLine),
     PieceValue is PieceWeight * 10 + (30 - DistanceToGoal * DistanceToGoal), % Quadratic distance
 
-    % Tail recursive call
     NewAcc is Acc + PieceValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
@@ -1089,7 +1111,6 @@ evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, Goa
     % Penalize opponent progress and prioritize pushing back
     PushBackValue is -1 * (PieceWeight * 15),
 
-    % Tail recursive call
     NewAcc is Acc + PushBackValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
@@ -1104,7 +1125,6 @@ evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, Goa
     DistanceToStart is abs(Z - StartLine),
     BaseValue is -1 * (PieceWeight * 8 + DistanceToStart * DistanceToStart), % Quadratic penalty
 
-    % Tail recursive call
     NewAcc is Acc + BaseValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
@@ -1123,19 +1143,18 @@ turtles_stack_weight(Game, StackX, StackY, StackZ, Weight):- turtles_stack_weigh
 turtles_stack_weight([],_,_,_,Weight,Weight).
 
 % Case 1: A turtle in the same stack (X = StackX and Z = StackZ) and above the base (Y > StackY).
-turtles_stack_weight([(StackX, PieceY, StackZ, Piece,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
+turtles_stack_weight([(StackX, PieceY, StackZ, Piece, _) | PiecesT], StackX, StackY, StackZ, Weight, Acc) :-
     PieceY > StackY,
-    char_to_int(Piece,PieceWeight),
+    char_to_int(Piece, PieceWeight),
     Acc1 is Acc + PieceWeight,
     turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc1).
 
 % Case 2: A turtle in the same stack but at or below the base (Y =< StackY).
-turtles_stack_weight([(StackX,PieceY,StackZ,_,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
+turtles_stack_weight([(StackX, PieceY, StackZ, _, _) | PiecesT], StackX, StackY, StackZ, Weight, Acc) :-
     PieceY =< StackY,
     turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc).
 
-% Case 3: A turtle not in the same stack (X \= StackX or Z \= StackZ).
-turtles_stack_weight([(PieceX,_,PieceZ,_,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
-    PieceX \= StackX,
-    PieceZ \= StackZ,
+% Case 3: A turtle not in the same stack (either X \= StackX or Z \= StackZ).
+turtles_stack_weight([(PieceX, _, PieceZ, _, _) | PiecesT], StackX, StackY, StackZ, Weight, Acc) :-
+    (PieceX \= StackX; PieceZ \= StackZ),
     turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc).
