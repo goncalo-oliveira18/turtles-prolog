@@ -3,6 +3,12 @@ char_to_int(Char, Int) :-
     char_code('0', ZeroCode),
     Int is Code - ZeroCode.
 
+int_to_char(Int, Char) :-
+    char_code('0', ZeroCode),
+    Code is Int + ZeroCode,
+    char_code(Char, Code).
+
+
 max(X, Y, X) :- X >= Y.
 max(X, Y, Y) :- X < Y.
 

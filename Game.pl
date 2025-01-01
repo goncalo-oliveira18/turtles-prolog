@@ -844,18 +844,30 @@ choose_move(GameState, _, Move) :-
     is_human(GameState),
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
-    
-    % Display valid moves with indices
-    display_moves(ListOfMoves, 1),
 
-    % Prompt user to select a move
+    select_valid_move(GameState, ListOfMoves, Move).
+
+select_valid_move(GameState, ListOfMoves, Move) :-
+    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
     repeat,
-    write('Choose a move by entering the corresponding number: '),
-    read(Index),
-    (   integer(Index), Index > 0, nth1(Index, ListOfMoves, Move) ->
-        ! % Exit repeat loop if valid
-    ;   write('Invalid choice. Please try again.'), nl, fail
-    ).
+    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
+    int_to_char(SelectedNumber, CharNumber),
+    (
+        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
+        ; write('No valid moves for this turtle.'), nl, fail
+    ),
+    include(match_block(CharNumber), ListOfMoves, BlockMoves),
+    display_moves(BlockMoves, Lenght, 1), !,
+    length(BlockMoves, NumMoves),
+    Max is (NumMoves + 1),
+    read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
+    (
+        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
+        ; nl, select_valid_move(GameState, ListOfMoves, Move)
+    ), !.
+
+
+match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
 
 choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
@@ -882,16 +894,45 @@ choose_move(GameState, 2, BestMove) :-
     keysort(MovesWithValues, SortedMoves),
     reverse(SortedMoves, [_-BestMove|_]).
 
-% display_moves/2
+% get_move_Str/2
+% Gets the string for the player to read in atom form of the given move.
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, Block, 1), _), _, MoveStr) :- 
+    X1 < 1,
+    D1 < 1,
+    atom_concat('Hatch turtle ', Block, TempStr1),
+    atom_concat(TempStr1, ' to column ', TempStr2),
+    int_to_char(X2, X2Str),
+    atom_concat(TempStr2, X2Str, MoveStr).
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, Block, 2), _), Lenght, MoveStr) :- 
+    X1 < 1,
+    D1 < 1,
+    atom_concat('Hatch turtle ', Block, TempStr1),
+    atom_concat(TempStr1, ' to column ', TempStr2),
+    NewX2 is (Lenght - X2 + 1),
+    int_to_char(NewX2, X2Str),
+    atom_concat(TempStr2, X2Str, MoveStr).
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Left') :- X1 > X2.
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Right') :- X1 < X2.
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Down') :- D1 > D2.
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Up') :- D1 < D2.
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Right') :- X1 > X2.
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Left') :- X1 < X2.
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Up') :- D1 > D2.
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Down') :- D1 < D2.
+
+% display_moves/3
 % Displays all valid moves with an index.
 % Parameters:
 % - Moves: List of moves.
+% - Lenght: Lenght of the board.
 % - Index: Starting index.
-display_moves([], _).
-display_moves([Move | Rest], Index) :-
-    write(Index), write(': '), write(Move), nl,
+display_moves([], _, 1) :- write('No valid moves for this turtle.'), nl, !, fail.
+display_moves([], _, Index) :- write(Index), write(': Cancel'), nl.
+display_moves([Move | Rest], Lenght, Index) :-
+    get_move_Str(Move, Lenght, MoveStr),
+    write(Index), write(': '), write(MoveStr), nl,
     NextIndex is Index + 1,
-    display_moves(Rest, NextIndex).
+    display_moves(Rest, Lenght, NextIndex).
 
 level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _), 0).
 level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
