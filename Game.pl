@@ -640,23 +640,23 @@ read_valid_option_first_char(ValidOptions, Prompt, SelectedOption) :-
 
 % Prompt the user until a valid number (1-99) is entered
 % read_valid_number(Prompt, SelectedNumber)
-read_valid_number(Prompt, SelectedNumber) :-
+read_valid_number(Min, Max, Prompt, SelectedNumber) :-
     repeat,
     write(Prompt),
     read_line(InputCodes),
     (
         (
             catch(number_codes(Number, InputCodes), _, false),
-            valid_number(Number) -> SelectedNumber = Number, !
+            valid_number(Min, Max, Number) -> SelectedNumber = Number, !
         )
-        ; write('Number not valid. Please enter a number between 1 and 99.'), nl, fail
+        ; write('Number not valid. Please enter a number between '), write(Min), write(' and '), write(Max), write('.'), nl, fail
     ).
 
-% Validate that the number is in the range 1 to 99
-valid_number(Number) :-
+% Validate that the number is in the range Min to Max
+valid_number(Min, Max, Number) :-
     integer(Number),
-    Number >= 1,
-    Number =< 99.
+    Number >= Min,
+    Number =< Max.
 
 % Converts a single letter char to lower case
 % char_to_lower(Char, Lower case char)
@@ -723,8 +723,8 @@ set_board_size(Player1, Player2, (Lenght-Depth)) :-
     atom_chars(DepthStr, DepthCodes),
     atom_concat('Set board depth (front to back) (current = ', DepthStr, TempStr2),
     atom_concat(TempStr2, '): ', DepthPrompt),
-    read_valid_number(LenghtPrompt, NewLenght),
-    read_valid_number(DepthPrompt, NewDepth), !,
+    read_valid_number(1, 99, LenghtPrompt, NewLenght),
+    read_valid_number(1, 99, DepthPrompt, NewDepth), !,
     board_menu(Player1, Player2, (NewLenght-NewDepth)).
 
 start_game(Player1, Player2, Size, 2) :- set_board_size(Player1, Player2, Size).
