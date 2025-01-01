@@ -803,4 +803,4 @@ level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
 level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _), 2).
 
 % is_human receives a GameState and determines if the left element of GameType is 'H'
-is_human(_, 'H'-_, _, _, _, _, _, _, _, _, _, _).
+is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).
