@@ -938,14 +938,14 @@ match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
 
 % get_move_Str/2
 % Gets the string for the player to read in atom form of the given move.
-get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, Block, 1), _), _, MoveStr) :- 
+get_move_Str(((X1, _, D1, _, 1)-(X2, _, _, Block, 1), _), _, MoveStr) :- 
     X1 < 1,
     D1 < 1,
     atom_concat('Hatch turtle ', Block, TempStr1),
     atom_concat(TempStr1, ' to column ', TempStr2),
     int_to_char(X2, X2Str),
     atom_concat(TempStr2, X2Str, MoveStr).
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, Block, 2), _), Lenght, MoveStr) :- 
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, _, Block, 2), _), Lenght, MoveStr) :- 
     X1 < 1,
     D1 < 1,
     atom_concat('Hatch turtle ', Block, TempStr1),
@@ -953,14 +953,14 @@ get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, Block, 2), _), Lenght, MoveStr) :-
     NewX2 is (Lenght - X2 + 1),
     int_to_char(NewX2, X2Str),
     atom_concat(TempStr2, X2Str, MoveStr).
-get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Left') :- X1 > X2.
-get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Right') :- X1 < X2.
-get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Down') :- D1 > D2.
-get_move_Str(((X1, _, D1, _, 1)-(X2, _, D2, _, 1), _), _, 'Move Up') :- D1 < D2.
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Right') :- X1 > X2.
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Left') :- X1 < X2.
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Up') :- D1 > D2.
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, D2, _, 2), _), _, 'Move Down') :- D1 < D2.
+get_move_Str(((X1, _, _, _, 1)-(X2, _, _, _, 1), _), _, 'Move Left') :- X1 > X2.
+get_move_Str(((X1, _, _, _, 1)-(X2, _, _, _, 1), _), _, 'Move Right') :- X1 < X2.
+get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Down') :- D1 > D2.
+get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Up') :- D1 < D2.
+get_move_Str(((X1, _, _, _, 2)-(X2, _, _, _, 2), _), _, 'Move Right') :- X1 > X2.
+get_move_Str(((X1, _, _, _, 2)-(X2, _, _, _, 2), _), _, 'Move Left') :- X1 < X2.
+get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Up') :- D1 > D2.
+get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Down') :- D1 < D2.
 
 % display_moves/3
 % Displays all valid moves with an index.

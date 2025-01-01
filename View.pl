@@ -269,7 +269,8 @@ getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, Slice, GameImg) :-
     reverse(Sorted, R),
     computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg1)),
     adjust_view(TempGameImg1, View, TempGameImg2),
-    set_game_img_coords(TempGameImg2, Length, Depth, View, Slice, GameImg).
+    remove_empty_or_spaces(TempGameImg2, TempGameImg3),
+    set_game_img_coords(TempGameImg3, Length, Depth, View, Slice, GameImg).
 
 % adjust_view(GameImg, View, UpdatedGameImg)
 % Adjusts the game image if view is left.
@@ -295,6 +296,23 @@ reverse_pad_replace(MaxLength, Atom, PaddedReversedAtom) :-
 % Replace '/' with '\' or keep the character unchanged
 replace_slash('/', '\\').
 replace_slash(Char, Char) :- Char \= '/'.
+
+% Remove the first empty lines
+remove_empty_or_spaces([], []).
+remove_empty_or_spaces([H|T], Result) :-
+    is_empty_or_spaces(H),
+    remove_empty_or_spaces(T, Result).
+
+remove_empty_or_spaces(Result, Result).
+
+% Helper predicate to check if an atom is empty or made of spaces
+is_empty_or_spaces(Atom) :-
+    atom_chars(Atom, Chars),
+    all_spaces(Chars). % Check if all codes are spaces
+
+% Check if a list of chars is empty or contains only spaces
+all_spaces([]).
+all_spaces(List) :- maplist(=(' '), List).
 
 % set_game_img_coords(GameImg, Length, Depth, View, Slice, CoordsGameImg)
 set_game_img_coords(GameImg, Length, Depth, 'right', 0, CoordsGameImg) :-
