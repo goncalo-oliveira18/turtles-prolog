@@ -297,7 +297,7 @@ all_pieces_in_old_game([Piece | Rest], OldGame) :-
 
 
 
-% Case when the piece is not yet on the board for Player 1 and the desired position is empty
+% Case when the piece is not yet on the board for Player 1 and there are no pieces to move in the target position
 move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'),
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
@@ -306,9 +306,17 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     % Generate valid X positions
     between(1, Length, NewX), % Generates values for NewX dynamically
     NewZ is 1,
+
+    char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), 1000, 0, 0, [], [],0),
-    NewHeight is 1,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, StackWeightAbove, _, TargetStackPieces,0),
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
+    var(AbovePiece),
+
     % Add the turtle to the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | Game],
     % Ensure the new moves do NOT undo the last moves
@@ -342,7 +350,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+            (GameWithMovement, _, Length, Depth, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
@@ -629,9 +637,17 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     % Generate valid X positions
     between(1, Length, NewX), % Generates values for NewX dynamically
     NewZ is Depth,
+
+    char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), 1000, 0, 0, [], [],0),
-    NewHeight is 1,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, StackWeightAbove, _, TargetStackPieces,0),
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
+    var(AbovePiece),
+    
     % Add the turtle to the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | Game],
     % Ensure the new moves do NOT undo the last moves
@@ -664,7 +680,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     NewNextPieceZ is NewZ - 1,
      chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | GameWithMovement],
     % Ensure the new moves do NOT undo the last moves
