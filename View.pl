@@ -220,7 +220,7 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], Length, _, 1, 'left', (XR, YR, DR, Img
     min(D1, D2, DR),
     overlapBlocks((NewX, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
-computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'left', (NewX, Y1, NewD, B1)) :- NewX is (Length - X1), NewD is (Depth - D1).
+computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'left', (X1, Y1, NewD, B1)) :- NewD is (Depth - D1).
 computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR, Img)) :-
     computeGameImg(Tail, Length, Depth, 2, 'left', (X2, Y2, D2, B2)),
     min(X1, X2, XR),
