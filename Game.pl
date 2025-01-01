@@ -348,7 +348,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
 
-    chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    chained_move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
             (GameWithMovement, _, Length, Depth, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
@@ -678,7 +678,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ - 1,
-     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
@@ -701,10 +701,10 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
 
 % Case 1: Move succeeds
 % Attempts to execute the move. If successful, updates the game state and exits without removing or appending pieces.
-chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
      ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
      (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
-     AbovePieces) :-
+     _) :-
     % Attempt recursive move
     move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
          ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
@@ -712,7 +712,7 @@ chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlay
 
 % Case 2: Move fails
 % Handles the failure case where the move cannot be executed. Instead, removes the involved pieces and adds them to available pieces.
-chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
      ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
      (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, _),
      AbovePieces) :-
@@ -903,12 +903,16 @@ choose_move(GameState, 2, BestMove) :-
             (member(Move, ListOfMoves),
              move(GameState, Move, NewGameState),
              GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-             value(NewGameState, CurrentPlayer, Value)),
+             value(NewGameState, CurrentPlayer, Value),
+
+             % Print the move and its value
+             write('Move: '), write(Move), write(' Value: '), write(Value), nl),
             MovesWithValues),
 
     % Sort moves by value and select the best move
     keysort(MovesWithValues, SortedMoves),
     reverse(SortedMoves, [_-BestMove|_]).
+
 
 select_valid_move(GameState, ListOfMoves, Move) :-
     GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
@@ -996,11 +1000,16 @@ value(GameState, 1, Value) :-
     % Evaluate the value of the pieces on the board for Player 1
     evaluate_pieces(Game, 1, StartLine, GoalLine, PiecesValue),
 
+    % Count unique X positions for diversity bonus
+    findall(X, member((X, _, _, _, 1), Game), XPositions),
+    sort(XPositions, UniqueXPositions),
+    length(UniqueXPositions, DiversityBonus),
+
     % Evaluate the number of available pieces remaining for Player 1
     length(PlayerOneAvailable, AvailablePieces),
 
-    % Combine all the calculated values into a single evaluation score
-    Value is PiecesValue + 50 * (PlayerOneScore - PlayerTwoScore) + 2 * AvailablePieces.
+    % Prioritize scoring points over placing pieces but also consider removing threats
+    Value is PiecesValue + 100 * (PlayerOneScore - PlayerTwoScore) + AvailablePieces + DiversityBonus * 10.
 
 value(GameState, 2, Value) :-
     % Extract relevant components for Player 2
@@ -1011,11 +1020,16 @@ value(GameState, 2, Value) :-
     % Evaluate the value of the pieces on the board for Player 2
     evaluate_pieces(Game, 2, StartLine, GoalLine, PiecesValue),
 
+    % Count unique X positions for diversity bonus
+    findall(X, member((X, _, _, _, 2), Game), XPositions),
+    sort(XPositions, UniqueXPositions),
+    length(UniqueXPositions, DiversityBonus),
+
     % Evaluate the number of available pieces remaining for Player 2
     length(PlayerTwoAvailable, AvailablePieces),
 
-    % Combine all the calculated values into a single evaluation score
-    Value is PiecesValue + 50 * (PlayerTwoScore - PlayerOneScore) + 2 * AvailablePieces.
+    % Prioritize scoring points over placing pieces but also consider removing threats
+    Value is PiecesValue + 100 * (PlayerTwoScore - PlayerOneScore) + AvailablePieces + DiversityBonus * 10.
 
 % evaluate_pieces/5
 % Computes the total evaluation value for all pieces based on their position and weight.
@@ -1038,34 +1052,51 @@ evaluate_pieces(Game, Player, StartLine, GoalLine, TotalValue) :-
 % - TotalValue: Final accumulated score.
 evaluate_pieces([], _, _, _, Acc, Acc).
 
-% Evaluate player's pieces
-% Rewards:
-% - Heavier pieces are prioritized (PieceWeight * 10).
-% - Pieces closer to the goal receive higher scores (quadratic bonus: 20 - DistanceToGoal^2).
-% - Moves that push opponent pieces backward gain additional value (PushBonus).
+% Evaluate player's pieces near the goal line (prioritize scoring).
 evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+    Z == GoalLine, % Near goal line
+    % Convert piece value to integer weight
+    char_to_int(Piece, PieceWeight),
+
+    % Reward higher weights and scoring potential
+    ScoreValue is PieceWeight * 20, % Prioritize scoring
+
+    % Tail recursive call
+    NewAcc is Acc + ScoreValue,
+    evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
+
+% Evaluate player's pieces farther from the goal line (prioritize movement and options).
+evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+    Z \= GoalLine, % Not at goal line
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
     % Reward higher weights and closeness to goal
     DistanceToGoal is abs(Z - GoalLine),
-    BaseValue is PieceWeight * 10 + (20 - DistanceToGoal * DistanceToGoal), % Quadratic distance
-
-    % Reward moves that push opponent pieces backward
-    PushBonus is 5 * PieceWeight, % Increase priority for moves that push
-    PieceValue is BaseValue + PushBonus,
+    PieceValue is PieceWeight * 10 + (30 - DistanceToGoal * DistanceToGoal), % Quadratic distance
 
     % Tail recursive call
     NewAcc is Acc + PieceValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
-% Evaluate opponent's pieces
-% Penalties:
-% - Opponent's heavier pieces are penalized more (PieceWeight * 8).
-% - Opponent pieces closer to their goal are penalized more (quadratic penalty: DistanceToStart^2).
-% - Moves that push opponent pieces backward incur an additional penalty (PushPenalty).
+% Evaluate opponent's pieces near the start line (prioritize pushing back).
 evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
     Opponent \= CurrentPlayer,
+    Z == StartLine, % Near start line
+    % Convert piece value to integer weight
+    char_to_int(Piece, PieceWeight),
+
+    % Penalize opponent progress and prioritize pushing back
+    PushBackValue is -1 * (PieceWeight * 15),
+
+    % Tail recursive call
+    NewAcc is Acc + PushBackValue,
+    evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
+
+% Evaluate opponent's pieces farther from the start line (discourage progress).
+evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+    Opponent \= CurrentPlayer,
+    Z \= StartLine, % Not near start line
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
@@ -1073,10 +1104,6 @@ evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, Goa
     DistanceToStart is abs(Z - StartLine),
     BaseValue is -1 * (PieceWeight * 8 + DistanceToStart * DistanceToStart), % Quadratic penalty
 
-    % Penalize for being closer to goal and being pushed back
-    PushPenalty is -10 * PieceWeight, % Increase penalty for being pushed
-    PieceValue is BaseValue + PushPenalty,
-
     % Tail recursive call
-    NewAcc is Acc + PieceValue,
+    NewAcc is Acc + BaseValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
