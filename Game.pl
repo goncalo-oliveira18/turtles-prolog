@@ -154,7 +154,6 @@ update_stack_positions([(_, OldY, _, Piece, Player) | Rest],
     % Recursively process the remaining pieces in the stack.
     update_stack_positions(Rest, NewX, NewZ, NewHeight, BaseHeight, UpdatedGame, FinalGame).
 
-
 % Auxiliary function to find the piece immediately above a given height and collect information about pieces above.
 %
 % Parameters:
@@ -420,30 +419,11 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
-
-    % Attempt recursive move for the next piece. If it fails, the pieces that were going to be moved next are removed from the board
-    (
-        % Recursive move succeeds
-        move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
              ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _))
-        ->     
+             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
-        % If successful, continue with the stack update
-        update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame)
-    ;
-        % Recursive move fails; remove the next piece and above pieces and add them to available pieces
-        (
-            remove_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], UpdatedGame, GameWithMovement),
-            append_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], 
-                        PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 
-                        NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
-
-            % Update stack with pieces from the current stack
-            update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame)
-        )
-    
-    ),
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame),
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
     switch_player(CurrentPlayer, NextPlayer).
@@ -689,7 +669,48 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
     select(Piece, RecursiveNewPlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).
+    
+% chained_move/4
+% Handles chained moves in the game, attempting to execute a move and, if it fails, removing and appending pieces.
+% Parameters:
+% - (UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _):
+%   The current state of the game, including the board configuration, players, scores, and available pieces.
+% - ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'):
+%   The move to attempt, including the starting and target positions, the piece being moved, and the move type ('chained').
+% - (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _):
+%   The resulting game state after the move is executed (or after pieces are removed and appended if the move fails).
+% - AbovePieces:
+%   Pieces stacked above the target piece, which may need to be removed and appended if the move fails.
 
+% Case 1: Move succeeds
+% Attempts to execute the move. If successful, updates the game state and exits without removing or appending pieces.
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+     ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
+     AbovePieces) :-
+    % Attempt recursive move
+    move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+         ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+         (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _)).
+
+% Case 2: Move fails
+% Handles the failure case where the move cannot be executed. Instead, removes the involved pieces and adds them to available pieces.
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+     ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
+     AbovePieces) :-
+    % Recursive move fails; remove the next piece and above pieces and add them to available pieces
+    \+ move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+             (_, _, _, _, _, _, _, _, _, _, _, _)),
+
+    % Remove and append pieces to handle the failure case
+    remove_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], UpdatedGame, GameWithMovement),
+    append_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], 
+                  PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 
+                  NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces).
+
+    
 % valid_moves/2
 % Finds all valid moves for the current player and saves them in a list.
 % Parameters:
@@ -847,28 +868,6 @@ choose_move(GameState, _, Move) :-
 
     select_valid_move(GameState, ListOfMoves, Move).
 
-select_valid_move(GameState, ListOfMoves, Move) :-
-    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
-    repeat,
-    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
-    int_to_char(SelectedNumber, CharNumber),
-    (
-        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
-        ; write('No valid moves for this turtle.'), nl, fail
-    ),
-    include(match_block(CharNumber), ListOfMoves, BlockMoves),
-    display_moves(BlockMoves, Lenght, 1), !,
-    length(BlockMoves, NumMoves),
-    Max is (NumMoves + 1),
-    read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
-    (
-        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
-        ; nl, select_valid_move(GameState, ListOfMoves, Move)
-    ), !.
-
-
-match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
-
 choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
     % Get all valid moves
@@ -893,6 +892,28 @@ choose_move(GameState, 2, BestMove) :-
     % Sort moves by value and select the best move
     keysort(MovesWithValues, SortedMoves),
     reverse(SortedMoves, [_-BestMove|_]).
+
+select_valid_move(GameState, ListOfMoves, Move) :-
+    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
+    repeat,
+    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
+    int_to_char(SelectedNumber, CharNumber),
+    (
+        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
+        ; write('No valid moves for this turtle.'), nl, fail
+    ),
+    include(match_block(CharNumber), ListOfMoves, BlockMoves),
+    display_moves(BlockMoves, Lenght, 1), !,
+    length(BlockMoves, NumMoves),
+    Max is (NumMoves + 1),
+    read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
+    (
+        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
+        ; nl, select_valid_move(GameState, ListOfMoves, Move)
+    ), !.
+
+
+match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
 
 % get_move_Str/2
 % Gets the string for the player to read in atom form of the given move.
