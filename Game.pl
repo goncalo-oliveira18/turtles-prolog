@@ -1107,3 +1107,35 @@ evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, Goa
     % Tail recursive call
     NewAcc is Acc + BaseValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
+
+/* 
+ * turtles_stack_weight(+Game, +StackX, +StackY, +StackZ, -Weight)
+ * Calculates the sum of the weights of turtles above a specific turtle in the given stack.
+ * 
+ * Parameters:
+ * - Game: The current state of the board, represented as a list of tuples (X, Y, Z, Piece, Player).
+ * - StackX: The X coordinate of the stack being evaluated.
+ * - StackY: The Y coordinate (height) of the base turtle in the stack.
+ * - StackZ: The Z coordinate of the stack being evaluated.
+ * - Weight: The total weight of turtles above the base turtle in the stack.
+ */
+turtles_stack_weight(Game, StackX, StackY, StackZ, Weight):- turtles_stack_weight(Game, StackX, StackY, StackZ, Weight, 0).
+turtles_stack_weight([],_,_,_,Weight,Weight).
+
+% Case 1: A turtle in the same stack (X = StackX and Z = StackZ) and above the base (Y > StackY).
+turtles_stack_weight([(StackX, PieceY, StackZ, Piece,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
+    PieceY > StackY,
+    char_to_int(Piece,PieceWeight),
+    Acc1 is Acc + PieceWeight,
+    turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc1).
+
+% Case 2: A turtle in the same stack but at or below the base (Y =< StackY).
+turtles_stack_weight([(StackX,PieceY,StackZ,_,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
+    PieceY =< StackY,
+    turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc).
+
+% Case 3: A turtle not in the same stack (X \= StackX or Z \= StackZ).
+turtles_stack_weight([(PieceX,_,PieceZ,_,_) | PiecesT], StackX, StackY, StackZ, Weight, Acc):-  
+    PieceX \= StackX,
+    PieceZ \= StackZ,
+    turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc).
