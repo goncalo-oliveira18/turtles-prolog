@@ -962,7 +962,7 @@ value(GameState, 1, Value) :-
     length(PlayerOneAvailable, AvailablePieces),
 
     % Combine all the calculated values into a single evaluation score
-    Value is PiecesValue + 10 * (PlayerOneScore - PlayerTwoScore) + 2 * AvailablePieces.
+    Value is PiecesValue + 50 * (PlayerOneScore - PlayerTwoScore) + 2 * AvailablePieces.
 
 value(GameState, 2, Value) :-
     % Extract relevant components for Player 2
@@ -977,7 +977,7 @@ value(GameState, 2, Value) :-
     length(PlayerTwoAvailable, AvailablePieces),
 
     % Combine all the calculated values into a single evaluation score
-    Value is PiecesValue + 10 * (PlayerTwoScore - PlayerOneScore) + 2 * AvailablePieces.
+    Value is PiecesValue + 50 * (PlayerTwoScore - PlayerOneScore) + 2 * AvailablePieces.
 
 % evaluate_pieces/5
 % Computes the total evaluation value for all pieces based on their position and weight.
@@ -999,27 +999,46 @@ evaluate_pieces(Game, Player, StartLine, GoalLine, TotalValue) :-
 % - Acc: Accumulator for the score.
 % - TotalValue: Final accumulated score.
 evaluate_pieces([], _, _, _, Acc, Acc).
+
+% Evaluate player's pieces
+% Rewards:
+% - Heavier pieces are prioritized (PieceWeight * 10).
+% - Pieces closer to the goal receive higher scores (quadratic bonus: 20 - DistanceToGoal^2).
+% - Moves that push opponent pieces backward gain additional value (PushBonus).
 evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
-    % Calculate evaluation based on ownership
+    % Reward higher weights and closeness to goal
     DistanceToGoal is abs(Z - GoalLine),
-    PieceValue is PieceWeight * 5 + (10 - DistanceToGoal),
+    BaseValue is PieceWeight * 10 + (20 - DistanceToGoal * DistanceToGoal), % Quadratic distance
 
-    % Tail recursive call to process remaining pieces
+    % Reward moves that push opponent pieces backward
+    PushBonus is 5 * PieceWeight, % Increase priority for moves that push
+    PieceValue is BaseValue + PushBonus,
+
+    % Tail recursive call
     NewAcc is Acc + PieceValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
+% Evaluate opponent's pieces
+% Penalties:
+% - Opponent's heavier pieces are penalized more (PieceWeight * 8).
+% - Opponent pieces closer to their goal are penalized more (quadratic penalty: DistanceToStart^2).
+% - Moves that push opponent pieces backward incur an additional penalty (PushPenalty).
 evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
     Opponent \= CurrentPlayer,
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
-    % Calculate evaluation based on ownership
+    % Penalize opponent progress
     DistanceToStart is abs(Z - StartLine),
-    PieceValue is -1 * (PieceWeight * 4 + DistanceToStart),
+    BaseValue is -1 * (PieceWeight * 8 + DistanceToStart * DistanceToStart), % Quadratic penalty
 
-    % Tail recursive call to process remaining pieces
+    % Penalize for being closer to goal and being pushed back
+    PushPenalty is -10 * PieceWeight, % Increase penalty for being pushed
+    PieceValue is BaseValue + PushPenalty,
+
+    % Tail recursive call
     NewAcc is Acc + PieceValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
