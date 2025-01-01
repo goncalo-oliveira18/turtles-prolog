@@ -876,8 +876,8 @@ choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
-    random_select(Move, ListOfMoves, _).
-
+    random_select(Move, ListOfMoves, _),
+    display_AI_move(Move, GameState).
 
 % choose_move/3
 choose_move(GameState, 2, BestMove) :-
@@ -895,7 +895,8 @@ choose_move(GameState, 2, BestMove) :-
 
     % Sort moves by value and select the best move
     keysort(MovesWithValues, SortedMoves),
-    reverse(SortedMoves, [_-BestMove|_]).
+    reverse(SortedMoves, [_-BestMove|_]),
+    display_AI_move(BestMove, GameState).
 
 % get_move_Str/2
 % Gets the string for the player to read in atom form of the given move.

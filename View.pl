@@ -148,6 +148,18 @@ drawGameState(2, _, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore) :-
     write('Player\'s 1 score: '), write(PlayerOneScore), write('/3'), nl,
     nl.
 
+display_AI_move(Move, GameState) :-
+    Move = ((X1, _, D1, Block, _)-(_, _, _, _, _),_),
+    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
+    write('I will '),
+    get_move_Str(Move, Lenght, MoveStr),
+    write(MoveStr),
+    (
+        (X1 = 0, D1 = 0)
+        ; write(' turtle '), write(Block)
+    ),
+    nl, !.
+
 /*  Helper to sort,
     from high to low Depth,
     then from low to high height,
