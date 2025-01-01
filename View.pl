@@ -138,8 +138,10 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
     then from low to high X.
 */
 pivoting(_, [], [], [], _, _).
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, 'right') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, 'right').
-pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, 'left') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, 'left').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 1, 'right') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, 1, 'right').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 2, 'right') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, 2, 'right').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 1, 'left') :- D = HD, Y = HY, X < HX, pivoting((HX, HY, HD, HN), T, L, G, 1, 'left').
+pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 2, 'left') :- D = HD, Y = HY, X > HX, pivoting((HX, HY, HD, HN), T, L, G, 2, 'left').
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, CurrentPlayer, View) :- D = HD, Y > HY, pivoting((HX, HY, HD, HN), T, L, G, CurrentPlayer, View).
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 1, View) :- D < HD, pivoting((HX, HY, HD, HN), T, L, G, 1, View).
 pivoting((HX, HY, HD, HN), [(X, Y, D, N)|T], [(X, Y, D, N)|L], G, 2, View) :- D > HD, pivoting((HX, HY, HD, HN), T, L, G, 2, View).
@@ -198,14 +200,15 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], _, _, 1, 'right', (XR, YR, DR, Img)) :
     min(D1, D2, DR),
     overlapBlocks((X1, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
-computeGameImg([(X1, Y1, D1, B1) | []], _, Depth, 2, 'right', (X1, Y1, NewD, B1)) :- NewD is (Depth - D1).
-computeGameImg([(X1, Y1, D1, B1) | Tail], _, Depth, 2, 'right', (XR, YR, DR, Img)) :-
-    computeGameImg(Tail, _, Depth, 2, 'right', (X2, Y2, D2, B2)),
-    min(X1, X2, XR),
+computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'right', (NewX, Y1, NewD, B1)) :- NewX is (Length - X1), NewD is (Depth - D1).
+computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'right', (XR, YR, DR, Img)) :-
+    computeGameImg(Tail, Length, Depth, 2, 'right', (X2, Y2, D2, B2)),
+    NewX is (Length - X1),
+    min(NewX, X2, XR),
     min(Y1, Y2, YR),
     NewD is (Depth - D1),
     min(NewD, D2, DR),
-    overlapBlocks((X1, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
+    overlapBlocks((NewX, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
 
 
 computeGameImg([(X1, Y1, D1, B1) | []], Length, _, 1, 'left', (NewX, Y1, D1, B1)) :- NewX is (Length - X1).
@@ -220,12 +223,11 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], Length, _, 1, 'left', (XR, YR, DR, Img
 computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'left', (NewX, Y1, NewD, B1)) :- NewX is (Length - X1), NewD is (Depth - D1).
 computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR, Img)) :-
     computeGameImg(Tail, Length, Depth, 2, 'left', (X2, Y2, D2, B2)),
-    NewX is (Length - X1),
-    min(NewX, X2, XR),
+    min(X1, X2, XR),
     min(Y1, Y2, YR),
     NewD is (Depth - D1),
     min(NewD, D2, DR),
-    overlapBlocks((NewX, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
+    overlapBlocks((X1, Y1, NewD, B1), (X2, Y2, D2, B2), Img).
 
 % getGameImg(Game, Length, Height, Depth, Game Image)
 % Gets the full game state image.
