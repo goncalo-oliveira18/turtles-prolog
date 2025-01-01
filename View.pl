@@ -234,13 +234,14 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR,
 % Game = [Turtle, Turtle, ...]
 % Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Coordinates start at 1,1,1
-getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, GameImg) :-
+getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, Slice, GameImg) :-
     maplist(getBlock, Game, Blocks),
     completeGameBlocks(Blocks, Depth, Length, CompletedBlocks),
     quickSortGame(CompletedBlocks, CurrentPlayer, View, Sorted),   % view = 'right' or 'left'
     reverse(Sorted, R),
-    computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg)),
-    adjust_view(TempGameImg, View, GameImg).
+    computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg1)),
+    adjust_view(TempGameImg1, View, TempGameImg2),
+    set_game_img_coords(TempGameImg2, Length, Depth, View, Slice, GameImg).
 
 % adjust_view(GameImg, View, UpdatedGameImg)
 % Adjusts the game image if view is left.
@@ -266,6 +267,48 @@ reverse_pad_replace(MaxLength, Atom, PaddedReversedAtom) :-
 % Replace '/' with '\' or keep the character unchanged
 replace_slash('/', '\\').
 replace_slash(Char, Char) :- Char \= '/'.
+
+% set_game_img_coords(GameImg, Length, Depth, View, Slice, CoordsGameImg)
+set_game_img_coords(GameImg, Length, Depth, 'right', 0, CoordsGameImg) :-
+    get_bottom_coords_line(Length, Length, ' ', CoordsLine),
+    append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
+
+set_game_img_coords(GameImg, Length, Depth, 'left', 0, CoordsGameImg) :-
+    PaddingLength is (6 * Depth),
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),
+    atom_chars(Start, Padding),
+    get_bottom_coords_line(Length, Length, Start, CoordsLine),
+    append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
+
+set_game_img_coords(GameImg, Length, Depth, 'right', Slice, CoordsGameImg) :-
+    get_bottom_coords_line(1, Slice, ' ', CoordsLine),
+    append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
+
+set_game_img_coords(GameImg, Length, Depth, 'left', Slice, CoordsGameImg) :-
+    PaddingLength is (6 * Depth),
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),
+    atom_chars(Start, Padding),
+    get_bottom_coords_line(1, Slice, Start, CoordsLine),
+    append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
+
+% get_bottom_coords_line(GameImg, Index, Depth, Line)
+get_bottom_coords_line(0, _, Start, Start).
+get_bottom_coords_line(Count, Index, Start, Line) :-
+    int_to_char(Index, Num),
+    atom_chars(Num, NumChars),
+    append([' ', ' ', ' ', ' ', ' '], NumChars, TempChars1),
+    length(TempChars1, CurrentLength),
+    PaddingLength is 13 - CurrentLength,
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),
+    append(TempChars1, Padding, FinalChars),
+    atom_chars(Str, FinalChars),
+    IndexDec is (Index - 1),
+    CountDec is (Count - 1),
+    get_bottom_coords_line(CountDec, IndexDec, Start, PartialLine),
+    atom_concat(PartialLine, Str, Line).
 
 % Define between/3
 between(Low, High, Low) :-

@@ -25,12 +25,12 @@ game_over((_, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore
 %display_game(+GameState)
 display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
     (Slice > Length ; Slice < 1),
-    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, GameImg),
+    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
     drawImage(GameImg).
 
 display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
     include(match_x(Slice), Game, FilteredGame),
-    getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, GameImg),
+    getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, Slice, GameImg),
     drawImage(GameImg).
 
 % Match a single element if its X equals Slice
