@@ -332,7 +332,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, _),
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
@@ -340,9 +340,10 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
 
-    move((Game, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
-         ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'),
-         (GameWithMovement, _, Length, Depth, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore,NewPlayerTwoScore, View, 0, _)),
+    chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+            ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
     % Ensure the new moves do NOT undo the last moves
@@ -654,16 +655,16 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
 
-    find_immediate_above(TargetStackPieces, LandingHeight,AbovePiece, TargetStackWeightAbove, _),
+    find_immediate_above(TargetStackPieces, LandingHeight,AbovePiece, TargetStackWeightAbove, AbovePieces),
     %Case when AbovePiece is initialized (there are pieces to move in the target position)
     nonvar(AbovePiece),
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ - 1,
-    move((Game, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
-         ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'),
-         (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore,NewPlayerTwoScore, View, 0,_)),
+     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+            ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | GameWithMovement],
     % Ensure the new moves do NOT undo the last moves
@@ -697,7 +698,7 @@ chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlay
 % Handles the failure case where the move cannot be executed. Instead, removes the involved pieces and adds them to available pieces.
 chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
      ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
+     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, _),
      AbovePieces) :-
     % Recursive move fails; remove the next piece and above pieces and add them to available pieces
     \+ move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
