@@ -638,6 +638,25 @@ read_valid_option_first_char(ValidOptions, Prompt, SelectedOption) :-
         ; write('Option not valid. Please try again.'), nl, fail
     ).
 
+% Prompt the user until a valid number (1-99) is entered
+% read_valid_number(Prompt, SelectedNumber)
+read_valid_number(Prompt, SelectedNumber) :-
+    repeat,
+    write(Prompt),
+    read_line(InputCodes),
+    (
+        (
+            catch(number_codes(Number, InputCodes), _, false),
+            valid_number(Number) -> SelectedNumber = Number, !
+        )
+        ; write('Number not valid. Please enter a number between 1 and 99.'), nl, fail
+    ).
+
+% Validate that the number is in the range 1 to 99
+valid_number(Number) :-
+    integer(Number),
+    Number >= 1,
+    Number =< 99.
 
 % Converts a single letter char to lower case
 % char_to_lower(Char, Lower case char)
@@ -682,21 +701,47 @@ player_menu_2(Player1) :-
     getPlayerMenuImg('2', Img),
     drawImage(Img),
     read_valid_option_first_char(['h','c'], 'Choose player 2: ', Option),
-    board_menu(Player1, Option), !.
+    board_menu(Player1, Option, (2-4)), !.
 
-board_menu(Player1, 2) :-
+board_menu(Player1, 2, Size) :-
     read_valid_option_first_char(['1','2','3'], 'Choose player 2 dificulty level (1 - 3): ', Option),
     Player2 is (Option + 2),
-    board_menu(Player1, Player2), !.
+    board_menu(Player1, Player2, Size), !.
 
-board_menu(Player1, Player2) :-
-    getBoardMenuImg(Player1, Player2, Img),
+board_menu(Player1, Player2, Size) :-
+    getBoardMenuImg(Player1, Player2, Size, Img),
     drawImage(Img),
-    % TODO - The code below this line is just copied from the slides, not working for now, just for safekeeping
-    GameConfig = ('H'-'AI2', 2, 4),
+    read_valid_option_first_char(['s','b'], 'What do you want to do?: ', Option),
+    start_game(Player1, Player2, Size, Option).
+
+set_board_size(Player1, Player2, (Lenght-Depth)) :-
+    number_chars(Lenght, LenghtCodes),
+    atom_chars(LenghtStr, LenghtCodes),
+    atom_concat('Set board length (left to right) (current = ', LenghtStr, TempStr1),
+    atom_concat(TempStr1, '): ', LenghtPrompt),
+    number_chars(Depth, DepthCodes),
+    atom_chars(DepthStr, DepthCodes),
+    atom_concat('Set board depth (front to back) (current = ', DepthStr, TempStr2),
+    atom_concat(TempStr2, '): ', DepthPrompt),
+    read_valid_number(LenghtPrompt, NewLenght),
+    read_valid_number(DepthPrompt, NewDepth), !,
+    board_menu(Player1, Player2, (NewLenght-NewDepth)).
+
+start_game(Player1, Player2, Size, 2) :- set_board_size(Player1, Player2, Size).
+start_game(Player1, Player2, (Lenght-Depth), 1) :-
+    get_player_type_string(Player1, Player1Str),
+    get_player_type_string(Player2, Player2Str),
+    GameConfig = (Player1Str-Player2Str, Lenght, Depth),
     initial_state(GameConfig, GameState),
-    display_game(GameState),
+    display_game(GameState), !,
     game_cycle(GameState).
+
+% Converts the player type index to a string of the type
+% - 1 = H, 3 = AI1, 4 = AI2, 5 = AI3
+get_player_type_string(1, 'H').
+get_player_type_string(3, 'AI1').
+get_player_type_string(4, 'AI2').
+get_player_type_string(5, 'AI3').
 
 game_cycle(GameState):-
     game_over(GameState, Winner), !,
@@ -709,7 +754,7 @@ game_cycle(GameState):-
     display_game(NewGameState), !,
     game_cycle(NewGameState).
 
-    % choose_move/3
+% choose_move/3
 % Allows the player to choose a move from valid moves.
 % Parameters:
 % - GameState: Current game state as a tuple.

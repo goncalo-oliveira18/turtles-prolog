@@ -403,27 +403,27 @@ getPlayerMenuImg(20, _, [''|Img]).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
-getBoardMenuImg(Player1, Player2, Img) :- getBoardMenuImg(1, Player1, Player2, Img).
-getBoardMenuImg(1, Player1, Player2, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Img).
-getBoardMenuImg(2, Player1, Player2, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Img).
-getBoardMenuImg(3, Player1, Player2, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Img).
-getBoardMenuImg(4, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Img).
-getBoardMenuImg(5, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Img).
-getBoardMenuImg(6, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Img).
-getBoardMenuImg(7, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Img).
-getBoardMenuImg(8, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Img).
-getBoardMenuImg(9, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Img).
-getBoardMenuImg(10, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Img).
-getBoardMenuImg(11, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Img).
-getBoardMenuImg(12, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Img).
-getBoardMenuImg(13, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Img).
-getBoardMenuImg(14, Player1, Player2, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Img).
-getBoardMenuImg(15, Player1, Player2, ['    (  <\')=<   (                ,/..                         )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Img).
-getBoardMenuImg(16, Player1, Player2, ['     )     (    )             <\')   `=<                )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Img).
-getBoardMenuImg(17, Player1, Player2, ['    (       )  (               ``\\```                 (      )          '|Img]) :- getBoardMenuImg(18, Player1, Player2, Img).
-getBoardMenuImg(18, Player1, Player2, ['_____)_____(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(19, Player1, Player2, Img).
-getBoardMenuImg(19, Player1, Player2, [''|Img]) :- getBoardMenuImg(20, Player1, Player2, Img).
-getBoardMenuImg(20, Player1, Player2, [''|Img]).
+getBoardMenuImg(Player1, Player2, Size, Img) :- getBoardMenuImg(1, Player1, Player2, Size, Img).
+getBoardMenuImg(1, Player1, Player2, Size, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Size, Img).
+getBoardMenuImg(2, Player1, Player2, Size, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Size, Img).
+getBoardMenuImg(3, Player1, Player2, Size, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Size, Img).
+getBoardMenuImg(4, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Size, Img).
+getBoardMenuImg(5, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Size, Img).
+getBoardMenuImg(6, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Size, Img).
+getBoardMenuImg(7, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Size, Img).
+getBoardMenuImg(8, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Size, Img).
+getBoardMenuImg(9, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Size, Img).
+getBoardMenuImg(10, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Size, Img).
+getBoardMenuImg(11, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Size, Img).
+getBoardMenuImg(12, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Size, Img).
+getBoardMenuImg(13, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Size, Img).
+getBoardMenuImg(14, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Size, Img).
+getBoardMenuImg(15, Player1, Player2, Size, ['    (  <\')=<   (    ,/.                                      )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Size, Img).
+getBoardMenuImg(16, Player1, Player2, Size, ['     )     (    ) <\')  `=<   (S)tart Game              )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Size, Img).
+getBoardMenuImg(17, Player1, Player2, Size, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Img).
+getBoardMenuImg(18, Player1, Player2, Size, ['_____)_____(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(19, Player1, Player2, Size, Img).
+getBoardMenuImg(19, Player1, Player2, Size, [''|Img]) :- getBoardMenuImg(20, Player1, Player2, Size, Img).
+getBoardMenuImg(20, Player1, Player2, Size, [''|Img]).
 
 % getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
 % Gets the N line of the Players characters in the Board Menu Image.
@@ -434,6 +434,21 @@ getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line) :
     atom_concat(Partial1, MiddleStr, Partial2),
     atom_concat(Partial2, Str2, Partial3),
     atom_concat(Partial3, EndStr, Line).
+
+% getBoardSizeStr(Length-Depth, Str)
+% Formats the length (L) and depth (D) numbers to 'L - D  ', that has always 7 lenght
+getBoardSizeStr(Length-Depth, Str) :-
+    number_chars(Length, LengthChars),  % Convert Length to list of characters
+    number_chars(Depth, DepthChars),    % Convert Depth to list of characters
+    append(LengthChars, [' ', '-', ' '], TempChars1), % Create intermediate list
+    append(TempChars1, DepthChars, TempChars2),      % Append Depth characters
+    length(TempChars2, CurrentLength),
+    PaddingLength is 7 - CurrentLength,  % Calculate remaining padding
+    length(Padding, PaddingLength),      % Create a list of spaces for padding
+    maplist(=(' '), Padding),            % Fill the padding with spaces
+    append(TempChars2, Padding, FinalChars), % Append padding to the atom
+    atom_chars(Str, FinalChars).        % Convert character list to atom
+
 
 % getPlayerLine(Line number, Player, Line)
 % Gets the player's image's line.
@@ -578,10 +593,16 @@ _____)_____(____)______________________________________)____(___________
             *********************    *********************       `      
     (       *********************    *********************              
      )  /,  *********************    *********************  (           
-    (  <')=<   (                ,/..                         )          
-     )     (    )             <')   `=<                )    (           
-    (       )  (               ``\```                 (      )          
+    (  <')=<   (    ,/.                                      )          
+     )     (    ) <')  `=<   (S)tart Game              )    (           
+    (       )  (   ``\``  (B)oard Size: 2 - 4         (      )          
 _____)_____(____)______________________________________)____(___________
+*/
+/*
+(S)tart Game
+(B)oard Size: 2 - 4
+Set board lenght (current = 2): 
+Set board depth (current = 4): 
 */
 /*
 
