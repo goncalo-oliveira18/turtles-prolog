@@ -23,15 +23,17 @@ game_over((_, _, _, _, _, _, _, PlayerOneScore, _, _, _, _), 1):- PlayerOneScore
 game_over((_, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2.    
 
 %display_game(+GameState)
-display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+display_game((Game, _,Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     (Slice > Length ; Slice < 1),
     getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
-    drawImage(GameImg).
+    drawImage(GameImg),
+    drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
 
-display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+display_game((Game, _, Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     include(match_x(Slice), Game, FilteredGame),
     getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, Slice, GameImg),
-    drawImage(GameImg).
+    drawImage(GameImg),
+    drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
 
 % Match a single element if its X equals Slice
 match_x(Slice, (X, _, _, _, _)) :- X =:= Slice.
@@ -857,6 +859,7 @@ select_valid_move(GameState, ListOfMoves, Move) :-
         ; write('No valid moves for this turtle.'), nl, fail
     ),
     include(match_block(CharNumber), ListOfMoves, BlockMoves),
+    nl,
     display_moves(BlockMoves, Lenght, 1), !,
     length(BlockMoves, NumMoves),
     Max is (NumMoves + 1),

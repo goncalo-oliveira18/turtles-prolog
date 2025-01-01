@@ -132,6 +132,22 @@ overlap(Img1, Img2, OffsteX, OffsetY, Result) :-
 drawImage([]).
 drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
 
+% drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)
+% Writes the Game State to the console
+drawGameState(1, PlayerOneAvailablePieces, _, PlayerOneScore, PlayerTwoScore) :-
+    write('Player\'s 1 turn to play!'), nl,
+    nl,
+    write('Your score: '), write(PlayerOneScore), write('/3'), nl,
+    write('Player\'s 2 score: '), write(PlayerTwoScore), write('/3'), nl,
+    nl.
+
+drawGameState(2, _, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore) :-
+    write('Player\'s 2 turn to play!'), nl,
+    nl,
+    write('Your score: '), write(PlayerTwoScore), write('/3'), nl,
+    write('Player\'s 1 score: '), write(PlayerOneScore), write('/3'), nl,
+    nl.
+
 /*  Helper to sort,
     from high to low Depth,
     then from low to high height,
