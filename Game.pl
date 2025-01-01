@@ -370,7 +370,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     (
         (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
         (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
@@ -406,7 +406,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     (
         (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
         (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
@@ -449,7 +449,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
 
     % Generate possible movement options
     (
@@ -482,7 +482,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     member((X, Y, Z, Piece, 1), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     
     % Cross Player One's Finish Line
     NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
@@ -521,7 +521,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     
     % Cross Player One's Finish Line
     NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
@@ -560,7 +560,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     member((X, Y, Z, Piece, 2), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     
     % Cross Player Two's Finish Line
     NewZ is Z - 1, NewZ == 0, NewX = X,
@@ -598,7 +598,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Y =< Depth,
+    X > 0, Y > 0, X =< Length, Z =< Depth,
     
     % Cross Player Two's Finish Line
     NewZ is Z - 1, NewZ == 0, NewX = X,
