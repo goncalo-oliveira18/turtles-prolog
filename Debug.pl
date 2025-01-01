@@ -200,7 +200,7 @@ test_moves :-
 
         %Initial State 8
         ((0, 0, 0, '9', 1)-(2, 1, 1, '9', 1), 'direct'),
-        ((0, 0, 0, '4', 2)-(1, 1, 1, '4', 2), 'direct'),
+        ((0, 0, 0, '4', 2)-(1, 1, 4, '4', 2), 'direct'),
         ((2, 1, 1, '9', 1)-(2, 1, 2, '9', 1), 'direct')
     ],
 
@@ -223,11 +223,17 @@ apply_moves([Move | RestMoves], GameState) :-
         % Move succeeded, print success message and proceed with the next move
         format("Move succeeded: ~w~n", [Move]),
         print_move(NewGameState),
+
+        % Evaluate and display value for each player
+        value(NewGameState, 1, Value1),
+        value(NewGameState, 2, Value2),
+        format("Value for Player 1: ~w~n", [Value1]),
+        format("Value for Player 2: ~w~n", [Value2]),
+
         apply_moves(RestMoves, NewGameState)
     ;   % Move failed, print error message and stop processing
         format("Move failed: ~w~n", [Move])
     ).
-
 
 % test_choose_move/0
 % Tests the choose_move predicate by simulating a game state and prompting user input.
