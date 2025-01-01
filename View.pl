@@ -134,14 +134,14 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
 
 % drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)
 % Writes the Game State to the console
-drawGameState(1, PlayerOneAvailablePieces, _, PlayerOneScore, PlayerTwoScore) :-
+drawGameState(1, _, _, PlayerOneScore, PlayerTwoScore) :-
     write('Player\'s 1 turn to play!'), nl,
     nl,
     write('Your score: '), write(PlayerOneScore), write('/3'), nl,
     write('Player\'s 2 score: '), write(PlayerTwoScore), write('/3'), nl,
     nl.
 
-drawGameState(2, _, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore) :-
+drawGameState(2, _, _, PlayerOneScore, PlayerTwoScore) :-
     write('Player\'s 2 turn to play!'), nl,
     nl,
     write('Your score: '), write(PlayerTwoScore), write('/3'), nl,
@@ -150,9 +150,9 @@ drawGameState(2, _, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore) :-
 
 display_AI_move(Move, GameState) :-
     Move = ((X1, _, D1, Block, _)-(_, _, _, _, _),_),
-    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
+    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _),
     write('I will '),
-    get_move_Str(Move, Lenght, MoveStr),
+    get_move_Str(Move, Length, MoveStr),
     write(MoveStr),
     (
         (X1 = 0, D1 = 0)
@@ -248,7 +248,7 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], Length, _, 1, 'left', (XR, YR, DR, Img
     min(D1, D2, DR),
     overlapBlocks((NewX, Y1, D1, B1), (X2, Y2, D2, B2), Img).
 
-computeGameImg([(X1, Y1, D1, B1) | []], Length, Depth, 2, 'left', (X1, Y1, NewD, B1)) :- NewD is (Depth - D1).
+computeGameImg([(X1, Y1, D1, B1) | []], _, Depth, 2, 'left', (X1, Y1, NewD, B1)) :- NewD is (Depth - D1).
 computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR, Img)) :-
     computeGameImg(Tail, Length, Depth, 2, 'left', (X2, Y2, D2, B2)),
     min(X1, X2, XR),
@@ -315,24 +315,28 @@ all_spaces([]).
 all_spaces(List) :- maplist(=(' '), List).
 
 % set_game_img_coords(GameImg, Length, Depth, View, Slice, CoordsGameImg)
-set_game_img_coords(GameImg, Length, Depth, 'right', 0, CoordsGameImg) :-
+set_game_img_coords(GameImg, Length, _, 'right', 0, CoordsGameImg) :-
     get_bottom_coords_line(Length, Length, ' ', CoordsLine),
     append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
 
 set_game_img_coords(GameImg, Length, Depth, 'left', 0, CoordsGameImg) :-
-    PaddingLength is (6 * Depth),
+    PaddingLength is (6 * Depth + 1),
     length(Padding, PaddingLength),
     maplist(=(' '), Padding),
     atom_chars(Start, Padding),
     get_bottom_coords_line(Length, Length, Start, CoordsLine),
     append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
 
-set_game_img_coords(GameImg, Length, Depth, 'right', Slice, CoordsGameImg) :-
-    get_bottom_coords_line(1, Slice, ' ', CoordsLine),
+set_game_img_coords(GameImg, _, _, 'right', Slice, CoordsGameImg) :-
+    PaddingLength is ((Slice - 1) * 13 + 1),
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),
+    atom_chars(Start, Padding),
+    get_bottom_coords_line(1, Slice, Start, CoordsLine),
     append(GameImg, ['', CoordsLine, ''], CoordsGameImg).
 
-set_game_img_coords(GameImg, Length, Depth, 'left', Slice, CoordsGameImg) :-
-    PaddingLength is (6 * Depth),
+set_game_img_coords(GameImg, _, Depth, 'left', Slice, CoordsGameImg) :-
+    PaddingLength is ((6 * Depth) + ((Slice - 1) * 13 + 1)),
     length(Padding, PaddingLength),
     maplist(=(' '), Padding),
     atom_chars(Start, Padding),
@@ -464,7 +468,7 @@ getMainMenuImg(29, [''|Img]) :- getMainMenuImg(30, Img).
 getMainMenuImg(30, ['                                      (P)lay'|Img]) :- getMainMenuImg(31, Img).
 getMainMenuImg(31, ['                                      (Q)uit'|Img]) :- getMainMenuImg(32, Img).
 getMainMenuImg(32, [''|Img]) :- getMainMenuImg(33, Img).
-getMainMenuImg(33, [''|Img]).
+getMainMenuImg(33, ['']).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
@@ -488,7 +492,7 @@ getPlayerMenuImg(16, _, ['         ~~~~~~~\'    _`.  "  ;   ~~~~~~~  `vvv-\'    
 getPlayerMenuImg(17, _, ['                    {= _____;'|Img]) :- getPlayerMenuImg(18, _, Img).
 getPlayerMenuImg(18, _, ['                     ~~~~~~~                        ~~~~~~~~'|Img]) :- getPlayerMenuImg(19, _, Img).
 getPlayerMenuImg(19, _, [''|Img]) :- getPlayerMenuImg(20, _, Img).
-getPlayerMenuImg(20, _, [''|Img]).
+getPlayerMenuImg(20, _, ['']).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
@@ -512,7 +516,7 @@ getBoardMenuImg(16, Player1, Player2, Size, ['     )     (    ) <\')  `=<   (S)t
 getBoardMenuImg(17, Player1, Player2, Size, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Img).
 getBoardMenuImg(18, Player1, Player2, Size, ['_____)_____(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(19, Player1, Player2, Size, Img).
 getBoardMenuImg(19, Player1, Player2, Size, [''|Img]) :- getBoardMenuImg(20, Player1, Player2, Size, Img).
-getBoardMenuImg(20, Player1, Player2, Size, [''|Img]).
+getBoardMenuImg(20, _, _, _, ['']).
 
 % getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
 % Gets the N line of the Players characters in the Board Menu Image.

@@ -834,24 +834,24 @@ board_menu(Player1, Player2, Size) :-
     read_valid_option_first_char(['s','b'], 'What do you want to do?: ', Option),
     start_game(Player1, Player2, Size, Option).
 
-set_board_size(Player1, Player2, (Lenght-Depth)) :-
-    number_chars(Lenght, LenghtCodes),
-    atom_chars(LenghtStr, LenghtCodes),
-    atom_concat('Set board length (left to right) (current = ', LenghtStr, TempStr1),
-    atom_concat(TempStr1, '): ', LenghtPrompt),
+set_board_size(Player1, Player2, (Length-Depth)) :-
+    number_chars(Length, LengthCodes),
+    atom_chars(LengthStr, LengthCodes),
+    atom_concat('Set board length (left to right) (current = ', LengthStr, TempStr1),
+    atom_concat(TempStr1, '): ', LengthPrompt),
     number_chars(Depth, DepthCodes),
     atom_chars(DepthStr, DepthCodes),
     atom_concat('Set board depth (front to back) (current = ', DepthStr, TempStr2),
     atom_concat(TempStr2, '): ', DepthPrompt),
-    read_valid_number(1, 99, LenghtPrompt, NewLenght),
+    read_valid_number(1, 99, LengthPrompt, NewLength),
     read_valid_number(1, 99, DepthPrompt, NewDepth), !,
-    board_menu(Player1, Player2, (NewLenght-NewDepth)).
+    board_menu(Player1, Player2, (NewLength-NewDepth)).
 
 start_game(Player1, Player2, Size, 2) :- set_board_size(Player1, Player2, Size).
-start_game(Player1, Player2, (Lenght-Depth), 1) :-
+start_game(Player1, Player2, (Length-Depth), 1) :-
     get_player_type_string(Player1, Player1Str),
     get_player_type_string(Player2, Player2Str),
-    GameConfig = (Player1Str-Player2Str, Lenght, Depth),
+    GameConfig = (Player1Str-Player2Str, Length, Depth),
     initial_state(GameConfig, GameState),
     display_game(GameState), !,
     game_cycle(GameState).
@@ -885,7 +885,7 @@ choose_move(GameState, _, Move) :-
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
 
-    select_valid_move(GameState, ListOfMoves, Move).
+    select_view_or_move(GameState, ListOfMoves, Move).
 
 choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
@@ -913,10 +913,40 @@ choose_move(GameState, 2, BestMove) :-
     reverse(SortedMoves, [_-BestMove|_]),
     display_AI_move(BestMove, GameState).
 
+select_view_or_move(GameState, ListOfMoves, Move) :-
+    write('(V) to change the game view'), nl,
+    write('or'), nl,
+    write('Select the turtle you wish to move: '),
+    peek_char(Char),
+    char_to_lower(Char, LowerChar),
+    (
+        LowerChar = 'v' -> change_view(GameState, ListOfMoves, Move)
+        ; select_valid_move(GameState, ListOfMoves, Move)
+    ).
+
+change_view((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move) :-
+    skip_line,
+    write('1: Right'), nl,
+    write('2: Left'), nl,
+    write('3: Sliced column'), nl,
+    write('4: All columns'), nl,
+    write('5: Cancel'), nl,
+    read_valid_number(1, 5, 'What view do you want?: ', Option),
+    (
+        Option = 5 -> nl, select_view_or_move((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
+        ; Option = 3 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
+                    NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
+        ; Option = 4 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)
+        ; Option = 1 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)
+        ; NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame)
+    ),
+    display_game(NewGameState), !,
+    game_cycle(NewGameState).
+
 select_valid_move(GameState, ListOfMoves, Move) :-
-    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
+    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _),
     repeat,
-    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
+    read_valid_number(1, 5, '', SelectedNumber),
     int_to_char(SelectedNumber, CharNumber),
     (
         member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
@@ -924,13 +954,13 @@ select_valid_move(GameState, ListOfMoves, Move) :-
     ),
     include(match_block(CharNumber), ListOfMoves, BlockMoves),
     nl,
-    display_moves(BlockMoves, Lenght, 1), !,
+    display_moves(BlockMoves, Length, 1), !,
     length(BlockMoves, NumMoves),
     Max is (NumMoves + 1),
     read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
     (
         (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
-        ; nl, select_valid_move(GameState, ListOfMoves, Move)
+        ; nl, select_view_or_move(GameState, ListOfMoves, Move)
     ), !.
 
 
@@ -945,12 +975,12 @@ get_move_Str(((X1, _, D1, _, 1)-(X2, _, _, Block, 1), _), _, MoveStr) :-
     atom_concat(TempStr1, ' to column ', TempStr2),
     int_to_char(X2, X2Str),
     atom_concat(TempStr2, X2Str, MoveStr).
-get_move_Str(((X1, _, D1, _, 2)-(X2, _, _, Block, 2), _), Lenght, MoveStr) :- 
+get_move_Str(((X1, _, D1, _, 2)-(X2, _, _, Block, 2), _), Length, MoveStr) :- 
     X1 < 1,
     D1 < 1,
     atom_concat('Hatch turtle ', Block, TempStr1),
     atom_concat(TempStr1, ' to column ', TempStr2),
-    NewX2 is (Lenght - X2 + 1),
+    NewX2 is (Length - X2 + 1),
     int_to_char(NewX2, X2Str),
     atom_concat(TempStr2, X2Str, MoveStr).
 get_move_Str(((X1, _, _, _, 1)-(X2, _, _, _, 1), _), _, 'Move Left') :- X1 > X2.
@@ -966,15 +996,15 @@ get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Down') :- D1 < D2.
 % Displays all valid moves with an index.
 % Parameters:
 % - Moves: List of moves.
-% - Lenght: Lenght of the board.
+% - Length: Length of the board.
 % - Index: Starting index.
 display_moves([], _, 1) :- write('No valid moves for this turtle.'), nl, !, fail.
 display_moves([], _, Index) :- write(Index), write(': Cancel'), nl.
-display_moves([Move | Rest], Lenght, Index) :-
-    get_move_Str(Move, Lenght, MoveStr),
+display_moves([Move | Rest], Length, Index) :-
+    get_move_Str(Move, Length, MoveStr),
     write(Index), write(': '), write(MoveStr), nl,
     NextIndex is Index + 1,
-    display_moves(Rest, Lenght, NextIndex).
+    display_moves(Rest, Length, NextIndex).
 
 level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _), 0).
 level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
