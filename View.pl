@@ -270,7 +270,11 @@ getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, Slice, GameImg) :-
     computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg1)),
     adjust_view(TempGameImg1, View, TempGameImg2),
     remove_empty_or_spaces(TempGameImg2, TempGameImg3),
-    set_game_img_coords(TempGameImg3, Length, Depth, View, Slice, GameImg).
+    (
+        (CurrentPlayer = 2, (Slice > 0, Slice =< Length)) -> (NewSlice is (Length - Slice + 1))
+        ; NewSlice = Slice
+    ),
+    set_game_img_coords(TempGameImg3, Length, Depth, View, NewSlice, GameImg).
 
 % adjust_view(GameImg, View, UpdatedGameImg)
 % Adjusts the game image if view is left.

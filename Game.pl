@@ -933,9 +933,12 @@ change_view((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePie
     write('5: Cancel'), nl,
     read_valid_number(1, 5, 'What view do you want?: ', Option),
     (
-        Option = 5 -> nl, select_view_or_move((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
-        ; Option = 3 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
+        Option = 5 -> nl, !, select_view_or_move((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
+        ; Option = 3, CurrentPlayer = 1 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
                     NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
+        ; Option = 3, CurrentPlayer = 2 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
+                    NewSlice is (Length - SelectedNumber + 1),
+                    NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, OldGame)
         ; Option = 4 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)
         ; Option = 1 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)
         ; NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame)
