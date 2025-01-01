@@ -863,9 +863,24 @@ choose_move(GameState, 1, Move) :-
     valid_moves(GameState, ListOfMoves),
     random_select(Move, ListOfMoves, _).
 
-choose_move(GameState, 2, Move) :-
+
+% choose_move/3
+choose_move(GameState, 2, BestMove) :-
     \+is_human(GameState),
-    write('LEVEL 2').
+    % Get all valid moves
+    valid_moves(GameState, ListOfMoves),
+
+    % Evaluate each move and select the best one
+    findall(Value-Move,
+            (member(Move, ListOfMoves),
+             move(GameState, Move, NewGameState),
+             GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+             value(NewGameState, CurrentPlayer, Value)),
+            MovesWithValues),
+
+    % Sort moves by value and select the best move
+    keysort(MovesWithValues, SortedMoves),
+    reverse(SortedMoves, [_-BestMove|_]).
 
 % display_moves/2
 % Displays all valid moves with an index.
@@ -884,3 +899,86 @@ level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _), 2).
 
 % is_human receives a GameState and determines if the left element of GameType is 'H'
 is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).
+
+
+% value/3
+% Evaluates the current game state for a given player and calculates a numerical value
+% indicating how favorable the state is for the player.
+% Parameters:
+% - GameState: The current state of the game.
+% - Player: The player (1 or 2) for whom the evaluation is being made.
+% - Value: The resulting evaluation score.
+value(GameState, 1, Value) :-
+    % Extract relevant components for Player 1
+    GameState = (Game, _, _, Depth, _, PlayerOneAvailable, _, PlayerOneScore, PlayerTwoScore, _, _, _),
+    StartLine = 1,
+    GoalLine = Depth,
+
+    % Evaluate the value of the pieces on the board for Player 1
+    evaluate_pieces(Game, 1, StartLine, GoalLine, PiecesValue),
+
+    % Evaluate the number of available pieces remaining for Player 1
+    length(PlayerOneAvailable, AvailablePieces),
+
+    % Combine all the calculated values into a single evaluation score
+    Value is PiecesValue + 10 * (PlayerOneScore - PlayerTwoScore) + 2 * AvailablePieces.
+
+value(GameState, 2, Value) :-
+    % Extract relevant components for Player 2
+    GameState = (Game, _, _, Depth, _, _, PlayerTwoAvailable, PlayerOneScore, PlayerTwoScore, _, _, _),
+    StartLine = Depth,
+    GoalLine = 1,
+
+    % Evaluate the value of the pieces on the board for Player 2
+    evaluate_pieces(Game, 2, StartLine, GoalLine, PiecesValue),
+
+    % Evaluate the number of available pieces remaining for Player 2
+    length(PlayerTwoAvailable, AvailablePieces),
+
+    % Combine all the calculated values into a single evaluation score
+    Value is PiecesValue + 10 * (PlayerTwoScore - PlayerOneScore) + 2 * AvailablePieces.
+
+% evaluate_pieces/5
+% Computes the total evaluation value for all pieces based on their position and weight.
+% Parameters:
+% - Game: The list of pieces in the current game state.
+% - Player: The player (1 or 2) for whom the evaluation is made.
+% - StartLine: The starting line of the player.
+% - GoalLine: The goal line for the player.
+% - TotalValue: The total evaluation score for all pieces.
+evaluate_pieces(Game, Player, StartLine, GoalLine, TotalValue) :-
+    evaluate_pieces(Game, Player, StartLine, GoalLine, 0, TotalValue).
+
+% Tail-recursive helper predicate to evaluate pieces.
+% Parameters:
+% - Game: Remaining pieces to evaluate.
+% - Player: The player (1 or 2).
+% - StartLine: The player's starting line.
+% - GoalLine: The player's goal line.
+% - Acc: Accumulator for the score.
+% - TotalValue: Final accumulated score.
+evaluate_pieces([], _, _, _, Acc, Acc).
+evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+    % Convert piece value to integer weight
+    char_to_int(Piece, PieceWeight),
+
+    % Calculate evaluation based on ownership
+    DistanceToGoal is abs(Z - GoalLine),
+    PieceValue is PieceWeight * 5 + (10 - DistanceToGoal),
+
+    % Tail recursive call to process remaining pieces
+    NewAcc is Acc + PieceValue,
+    evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
+
+evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+    Opponent \= CurrentPlayer,
+    % Convert piece value to integer weight
+    char_to_int(Piece, PieceWeight),
+
+    % Calculate evaluation based on ownership
+    DistanceToStart is abs(Z - StartLine),
+    PieceValue is -1 * (PieceWeight * 4 + DistanceToStart),
+
+    % Tail recursive call to process remaining pieces
+    NewAcc is Acc + PieceValue,
+    evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
