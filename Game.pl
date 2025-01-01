@@ -887,29 +887,6 @@ choose_move(GameState, _, Move) :-
 
     select_valid_move(GameState, ListOfMoves, Move).
 
-select_valid_move(GameState, ListOfMoves, Move) :-
-    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
-    repeat,
-    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
-    int_to_char(SelectedNumber, CharNumber),
-    (
-        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
-        ; write('No valid moves for this turtle.'), nl, fail
-    ),
-    include(match_block(CharNumber), ListOfMoves, BlockMoves),
-    nl,
-    display_moves(BlockMoves, Lenght, 1), !,
-    length(BlockMoves, NumMoves),
-    Max is (NumMoves + 1),
-    read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
-    (
-        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
-        ; nl, select_valid_move(GameState, ListOfMoves, Move)
-    ), !.
-
-
-match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
-
 choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
     % Get all valid moves
@@ -928,17 +905,13 @@ choose_move(GameState, 2, BestMove) :-
             (member(Move, ListOfMoves),
              move(GameState, Move, NewGameState),
              GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-             value(NewGameState, CurrentPlayer, Value),
-
-             % Print the move and its value
-             write('Move: '), write(Move), write(' Value: '), write(Value), nl),
+             value(NewGameState, CurrentPlayer, Value)),
             MovesWithValues),
 
     % Sort moves by value and select the best move
     keysort(MovesWithValues, SortedMoves),
     reverse(SortedMoves, [_-BestMove|_]),
     display_AI_move(BestMove, GameState).
-
 
 select_valid_move(GameState, ListOfMoves, Move) :-
     GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
@@ -950,6 +923,7 @@ select_valid_move(GameState, ListOfMoves, Move) :-
         ; write('No valid moves for this turtle.'), nl, fail
     ),
     include(match_block(CharNumber), ListOfMoves, BlockMoves),
+    nl,
     display_moves(BlockMoves, Lenght, 1), !,
     length(BlockMoves, NumMoves),
     Max is (NumMoves + 1),
