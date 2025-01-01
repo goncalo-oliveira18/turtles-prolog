@@ -23,15 +23,17 @@ game_over((_, _, _, _, _, _, _, PlayerOneScore, _, _, _, _), 1):- PlayerOneScore
 game_over((_, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2.    
 
 %display_game(+GameState)
-display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+display_game((Game, _,Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     (Slice > Length ; Slice < 1),
-    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, GameImg),
-    drawImage(GameImg).
+    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
+    drawImage(GameImg),
+    drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
 
-display_game((Game, _, Length,Depth,CurrentPlayer,_,_,_,_,View,Slice,_)):- 
+display_game((Game, _, Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     include(match_x(Slice), Game, FilteredGame),
-    getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, GameImg),
-    drawImage(GameImg).
+    getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, Slice, GameImg),
+    drawImage(GameImg),
+    drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
 
 % Match a single element if its X equals Slice
 match_x(Slice, (X, _, _, _, _)) :- X =:= Slice.
@@ -885,12 +887,35 @@ choose_move(GameState, _, Move) :-
 
     select_valid_move(GameState, ListOfMoves, Move).
 
+select_valid_move(GameState, ListOfMoves, Move) :-
+    GameState = (_, _, Lenght, _, _, _, _, _, _, _, _, _),
+    repeat,
+    read_valid_number(1, 5, 'Select the turtle you wish to move: ', SelectedNumber),
+    int_to_char(SelectedNumber, CharNumber),
+    (
+        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
+        ; write('No valid moves for this turtle.'), nl, fail
+    ),
+    include(match_block(CharNumber), ListOfMoves, BlockMoves),
+    nl,
+    display_moves(BlockMoves, Lenght, 1), !,
+    length(BlockMoves, NumMoves),
+    Max is (NumMoves + 1),
+    read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
+    (
+        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
+        ; nl, select_valid_move(GameState, ListOfMoves, Move)
+    ), !.
+
+
+match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
+
 choose_move(GameState, 1, Move) :-
     \+is_human(GameState),
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
-    random_select(Move, ListOfMoves, _).
-
+    random_select(Move, ListOfMoves, _),
+    display_AI_move(Move, GameState).
 
 % choose_move/3
 choose_move(GameState, 2, BestMove) :-
@@ -911,7 +936,8 @@ choose_move(GameState, 2, BestMove) :-
 
     % Sort moves by value and select the best move
     keysort(MovesWithValues, SortedMoves),
-    reverse(SortedMoves, [_-BestMove|_]).
+    reverse(SortedMoves, [_-BestMove|_]),
+    display_AI_move(BestMove, GameState).
 
 
 select_valid_move(GameState, ListOfMoves, Move) :-
