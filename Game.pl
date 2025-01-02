@@ -837,7 +837,7 @@ board_menu(Player1, 2, Size) :-
 board_menu(Player1, Player2, Size) :-
     getBoardMenuImg(Player1, Player2, Size, Img),
     drawImage(Img),
-    read_valid_option_first_char(['s','b'], 'What do you want to do?: ', Option),
+    read_valid_option_first_char(['s','b'], 'What do you want to do?: ', Option), !,
     start_game(Player1, Player2, Size, Option).
 
 set_board_size(Player1, Player2, (Length-Depth)) :-
@@ -900,7 +900,6 @@ choose_move(GameState, 1, Move) :-
     random_select(Move, ListOfMoves, _),
     display_AI_move(Move, GameState).
 
-% choose_move/3
 choose_move(GameState, 2, BestMove) :-
     \+is_human(GameState),
     % Get all valid moves
@@ -918,6 +917,49 @@ choose_move(GameState, 2, BestMove) :-
     keysort(MovesWithValues, SortedMoves),
     reverse(SortedMoves, [_-BestMove|_]),
     display_AI_move(BestMove, GameState).
+
+choose_move(GameState, 3, BestMove) :-
+    \+is_human(GameState),
+    % Get all valid moves
+    valid_moves(GameState, ListOfMoves),
+    minimax(GameState, ListOfMoves, 3, false, Value-BestMove),
+    display_AI_move(BestMove, GameState).
+
+
+% Base case: if depth is 0 or node is terminal, return heuristic value
+minimax(GameState, _, 0, _, Value-none) :-
+    GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+    value(GameState, CurrentPlayer, Value), !.
+minimax(GameState, [], _, _, Value-none) :-
+    GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+    value(GameState, CurrentPlayer, Value), !.
+
+% Recursive case: maximizing player
+minimax(GameState, ListOfMoves, Depth, true, MoveWithValue) :-
+    Depth > 0,
+    NewDepth is Depth - 1,
+    findall(V-Move, (
+        member(Move, ListOfMoves),
+        move(GameState, Move, NewGameState),
+        valid_moves(NewGameState, Moves),
+        minimax(NewGameState, Moves, NewDepth, false, V-_)
+    ), MovesWithValues),
+    maxlist_pairs(MovesWithValues, MoveWithValue).
+
+% Recursive case: minimizing player
+minimax(GameState, ListOfMoves, Depth, false, MoveWithValue) :-
+    Depth > 0,
+    NewDepth is Depth - 1,
+    findall(V-Move, (
+        member(Move, ListOfMoves),
+        move(GameState, Move, NewGameState),
+        valid_moves(NewGameState, Moves),
+        minimax(NewGameState, Moves, NewDepth, true, V-_)
+    ), MovesWithValues),
+    minlist_pairs(MovesWithValues, MoveWithValue).
+
+% Example initial call
+% ?- minimax(OriginGameState, Depth, true, Value).
 
 select_view_or_move(GameState, ListOfMoves, Move) :-
     write('(V) to change the game view'), nl,
@@ -1018,6 +1060,7 @@ display_moves([Move | Rest], Length, Index) :-
 level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _), 0).
 level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
 level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _), 2).
+level((_, 'AI3'-_, _, _, _, _, _, _, _, _, _, _), 3).
 
 % is_human receives a GameState and determines if the left element of GameType is 'H'
 is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).

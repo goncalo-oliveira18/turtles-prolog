@@ -24,3 +24,33 @@ maxlist([X], X).
 maxlist([Head|Tail], Max) :-
     maxlist(Tail, TailMax),  % Find the maximum of the tail
     max(Head, TailMax, Max).  % Max is the greater of Head and TailMax
+
+% Base case: the minimum of a single-element list is that element itself
+minlist([X], X).
+
+% Recursive case: the minimum of a list is the minimum between the head and the minimum of the tail
+minlist([Head|Tail], Min) :-
+    minlist(Tail, TailMin),  % Find the minimum of the tail
+    min(Head, TailMin, Min).  % Min is the greater of Head and TailMin
+
+% Base case: the maximum of a single-element list is that element itself
+maxlist_pairs([V-X], V-X).
+
+% Recursive case: the maximum of a list is the maximum between the head value and the maximum value of the tail
+maxlist_pairs([V-X|Tail], Max) :-
+    maxlist_pairs(Tail, TailMax-TailY),  % Find the maximum value of the tail
+    (
+        V > TailMax -> Max = V-X
+        ; Max = TailMax-TailY
+    ).
+
+% Base case: the minimum of a single-element list is that element itself
+minlist_pairs([V-X], V-X).
+
+% Recursive case: the minimum of a list is the minimum between the head value and the minimum value of the tail
+minlist_pairs([V-X|Tail], Min) :-
+    minlist_pairs(Tail, TailMin-TailY),  % Find the minimum value of the tail
+    (
+        V < TailMin -> Min = V-X
+        ; Min = TailMin-TailY
+    ).
