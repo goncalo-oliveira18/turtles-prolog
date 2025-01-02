@@ -417,12 +417,12 @@ getBlock((X, Y, D, N, 2), (X, Y, D, Block)) :- getBlackCubeImg(N, Block).
 getWhiteCubeImg(N, Img) :- getWhiteCubeImg(1, N, Img).
 getWhiteCubeImg(1, N, ['       ____________'|Img]) :- getWhiteCubeImg(2, N, Img).
 getWhiteCubeImg(2, N, ['     /            /|'|Img]) :- getWhiteCubeImg(3, N, Img).
-getWhiteCubeImg(3, N, [Str|Img]) :- atom_concat('   /     ', N, Partial), atom_concat(Partial, '      /  |', Str), getWhiteCubeImg(4, N, Img).
+getWhiteCubeImg(3, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('   /     ', PaddedN, Partial), atom_concat(Partial, '     /  |', Str), getWhiteCubeImg(4, N, Img).
 getWhiteCubeImg(4, N, [' /___________ /    |'|Img]) :- getWhiteCubeImg(5, N, Img).
 getWhiteCubeImg(5, N, ['|            |     |'|Img]) :- getWhiteCubeImg(6, N, Img).
-getWhiteCubeImg(6, N, [Str|Img]) :- atom_concat('|            |  ', N, Partial), atom_concat(Partial, '  |', Str), getWhiteCubeImg(7, N, Img).
+getWhiteCubeImg(6, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('|            |  ', PaddedN, Partial), atom_concat(Partial, ' |', Str), getWhiteCubeImg(7, N, Img).
 getWhiteCubeImg(7, N, ['|            |     |'|Img]) :- getWhiteCubeImg(8, N, Img).
-getWhiteCubeImg(8, N, [Str|Img]) :- atom_concat('|     ', N, Partial), atom_concat(Partial, '      |     |', Str), getWhiteCubeImg(9, N, Img).
+getWhiteCubeImg(8, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('|     ', PaddedN, Partial), atom_concat(Partial, '     |     |', Str), getWhiteCubeImg(9, N, Img).
 getWhiteCubeImg(9, N, ['|            |    /'|Img]) :- getWhiteCubeImg(10, N, Img).
 getWhiteCubeImg(10, N, ['|            |  /'|Img]) :- getWhiteCubeImg(11, N, Img).
 getWhiteCubeImg(11, _, ['|____________|/']).
@@ -432,12 +432,12 @@ getWhiteCubeImg(11, _, ['|____________|/']).
 getBlackCubeImg(N, Img) :- getBlackCubeImg(1, N, Img).
 getBlackCubeImg(1, N, ['       ____________'|Img]) :- getBlackCubeImg(2, N, Img).
 getBlackCubeImg(2, N, ['     /            /|'|Img]) :- getBlackCubeImg(3, N, Img).
-getBlackCubeImg(3, N, [Str|Img]) :- atom_concat('   / * * ', N, Partial), atom_concat(Partial, ' * *  /**|', Str), getBlackCubeImg(4, N, Img).
+getBlackCubeImg(3, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('   / * * ', PaddedN, Partial), atom_concat(Partial, '* *  /**|', Str), getBlackCubeImg(4, N, Img).
 getBlackCubeImg(4, N, [' /___________ /** *|'|Img]) :- getBlackCubeImg(5, N, Img).
 getBlackCubeImg(5, N, ['|            |*   *|'|Img]) :- getBlackCubeImg(6, N, Img).
-getBlackCubeImg(6, N, [Str|Img]) :- atom_concat('| *********  |* ', N, Partial), atom_concat(Partial, ' *|', Str), getBlackCubeImg(7, N, Img).
+getBlackCubeImg(6, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('| *********  |* ', PaddedN, Partial), atom_concat(Partial, '*|', Str), getBlackCubeImg(7, N, Img).
 getBlackCubeImg(7, N, ['| *       *  |*   *|'|Img]) :- getBlackCubeImg(8, N, Img).
-getBlackCubeImg(8, N, [Str|Img]) :- atom_concat('| *   ', N, Partial), atom_concat(Partial, '   *  |*   *|', Str), getBlackCubeImg(9, N, Img).
+getBlackCubeImg(8, N, [Str|Img]) :- padString(N, 2, PaddedN), atom_concat('| *   ', PaddedN, Partial), atom_concat(Partial, '  *  |*   *|', Str), getBlackCubeImg(9, N, Img).
 getBlackCubeImg(9, N, ['| *       *  |* **/'|Img]) :- getBlackCubeImg(10, N, Img).
 getBlackCubeImg(10, N, ['| *********  |**/'|Img]) :- getBlackCubeImg(11, N, Img).
 getBlackCubeImg(11, _, ['|____________|/']).
@@ -498,7 +498,7 @@ getRulesImg(4, [''|Img]) :- getRulesImg(5, Img).
 getRulesImg(5, ['--------------------------------------------------------------------------'|Img]) :- getRulesImg(6, Img).
 getRulesImg(6, [''|Img]) :- getRulesImg(7, Img).
 getRulesImg(7, ['DEFINITIONS:'|Img]) :- getRulesImg(8, Img).
-getRulesImg(8, ['- Each player has 5 turtles of their color, WHITE or BLACK'|Img]) :- getRulesImg(9, Img).
+getRulesImg(8, ['- Each player has N turtles (by default 5) of their color, WHITE or BLACK'|Img]) :- getRulesImg(9, Img).
 getRulesImg(9, ['- Each turtle bears a single number representing three attributes at once:'|Img]) :- getRulesImg(10, Img).
 getRulesImg(10, ['  - STRENGTH'|Img]) :- getRulesImg(11, Img).
 getRulesImg(11, ['  - SIZE'|Img]) :- getRulesImg(12, Img).
@@ -607,27 +607,28 @@ getPlayerMenuImg(20, _, ['']).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
-getBoardMenuImg(Player1, Player2, Size, Img) :- getBoardMenuImg(1, Player1, Player2, Size, Img).
-getBoardMenuImg(1, Player1, Player2, Size, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Size, Img).
-getBoardMenuImg(2, Player1, Player2, Size, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Size, Img).
-getBoardMenuImg(3, Player1, Player2, Size, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Size, Img).
-getBoardMenuImg(4, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Size, Img).
-getBoardMenuImg(5, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Size, Img).
-getBoardMenuImg(6, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Size, Img).
-getBoardMenuImg(7, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Size, Img).
-getBoardMenuImg(8, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Size, Img).
-getBoardMenuImg(9, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Size, Img).
-getBoardMenuImg(10, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Size, Img).
-getBoardMenuImg(11, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Size, Img).
-getBoardMenuImg(12, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Size, Img).
-getBoardMenuImg(13, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Size, Img).
-getBoardMenuImg(14, Player1, Player2, Size, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Size, Img).
-getBoardMenuImg(15, Player1, Player2, Size, ['    (  <\')=<   (    ,/.                                      )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Size, Img).
-getBoardMenuImg(16, Player1, Player2, Size, ['     )     (    ) <\')  `=<   (S)tart Game              )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Size, Img).
-getBoardMenuImg(17, Player1, Player2, Size, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Img).
-getBoardMenuImg(18, Player1, Player2, Size, ['_____)_____(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(19, Player1, Player2, Size, Img).
-getBoardMenuImg(19, Player1, Player2, Size, [''|Img]) :- getBoardMenuImg(20, Player1, Player2, Size, Img).
-getBoardMenuImg(20, _, _, _, ['']).
+getBoardMenuImg(Player1, Player2, Size, Turtles, Img) :- getBoardMenuImg(1, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(1, Player1, Player2, Size, Turtles, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(2, Player1, Player2, Size, Turtles, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(3, Player1, Player2, Size, Turtles, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(4, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(5, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(6, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(7, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(8, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(9, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(10, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(11, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(12, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(13, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(14, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(15, Player1, Player2, Size, Turtles, ['    (  <\')=<   (    ,/.                                      )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(16, Player1, Player2, Size, Turtles, ['     )     (    ) <\')  `=<   (S)tart Game              )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(17, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(18, Player1, Player2, Size, Turtles, [Str|Img]) :- getFormatedNumber_len2(Turtles, TurtlesStr), atom_concat('    (      (    )            (T)urtles: ', TurtlesStr, Str1), atom_concat(Str1, '             )    (           ', Str), getBoardMenuImg(19, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(19, Player1, Player2, Size, Turtles, ['_____)______)__(______________________________________(______)__________'|Img]) :- getBoardMenuImg(20, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(20, Player1, Player2, Size, Turtles, [''|Img]) :- getBoardMenuImg(21, Player1, Player2, Size, Turtles, Img).
+getBoardMenuImg(21, _, _, _, _, ['']).
 
 % getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
 % Gets the N line of the Players characters in the Board Menu Image.
@@ -653,6 +654,27 @@ getBoardSizeStr(Length-Depth, Str) :-
     append(TempChars2, Padding, FinalChars), % Append padding to the atom
     atom_chars(Str, FinalChars).        % Convert character list to atom
 
+getFormatedNumber_len2(Number, FormatedNumber) :-
+    Number < 9,
+    Number >= 0,
+    number_chars(Number, NumberCodes),
+    append(NumberCodes, [' '], FormatedCodes),
+    atom_chars(FormatedNumber, FormatedCodes).
+
+getFormatedNumber_len2(Number, FormatedNumber) :-
+    Number > 9,
+    Number =< 99,
+    number_chars(Number, NumberCodes),
+    atom_chars(FormatedNumber, NumberCodes).
+
+padString(Str, Length, PaddedStr) :-
+    atom_chars(Str, StrChars),
+    length(StrChars, CurrentLength),
+    PaddingLength is Length - CurrentLength,
+    length(Padding, PaddingLength),
+    maplist(=(' '), Padding),
+    append(StrChars, Padding, FinalChars),
+    atom_chars(PaddedStr, FinalChars).
 
 % getPlayerLine(Line number, Player, Line)
 % Gets the player's image's line.
@@ -800,7 +822,8 @@ _____)_____(____)______________________________________)____(___________
     (  <')=<   (    ,/.                                      )          
      )     (    ) <')  `=<   (S)tart Game              )    (           
     (       )  (   ``\``  (B)oard Size: 2 - 4         (      )          
-_____)_____(____)______________________________________)____(___________
+    (      (    )            (T)urtles: 5              )    (           
+_____)______)__(______________________________________(______)__________
 */
 /*
 (S)tart Game
@@ -869,7 +892,7 @@ PLAYERS: 2
 --------------------------------------------------------------------------
 
 DEFINITIONS:
-- Each player has 5 turtles of their color, WHITE or BLACK
+- Each player has N turtles (by default 5) of their color, WHITE or BLACK
 - Each turtle bears a single number representing three attributes at once:
   - STRENGTH
   - SIZE

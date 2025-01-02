@@ -1,13 +1,10 @@
 char_to_int(Char, Int) :-
-    char_code(Char, Code),
-    char_code('0', ZeroCode),
-    Int is Code - ZeroCode.
+    atom_chars(Char, Codes),
+    number_chars(Int, Codes).
 
 int_to_char(Int, Char) :-
-    char_code('0', ZeroCode),
-    Code is Int + ZeroCode,
-    char_code(Char, Code).
-
+    number_chars(Int, Codes),
+    atom_chars(Char, Codes).
 
 max(X, Y, X) :- X >= Y.
 max(X, Y, Y) :- X < Y.

@@ -2,34 +2,40 @@
 :- ensure_loaded('./view.pl').
 :- use_module(library(random)).
 
-%play :- getGameImg([], 2, _, 4, Img), drawImage(Img).
+example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 1,_,_,_,_, 'right', 0, _)).
+example1 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 1,_,_,_,_, 'left', 0, _)).
+example2 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 2,_,_,_,_, 'right', 0, _)).
+example3 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 2,_,_,_,_, 'left', 0, _)).
 
-example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 1,_,_,_,_, 'right', 0, _)).
-example1 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 1,_,_,_,_, 'left', 0, _)).
-example2 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 2,_,_,_,_, 'right', 0, _)).
-example3 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 2,_,_,_,_, 'left', 0, _)).
-
-initial_pieces(Pieces):- Pieces = ['1','2','3','4','5'].
+initial_pieces(N, Pieces) :- initial_pieces(N, [], Pieces).
+initial_pieces(0, Result, Result).
+initial_pieces(N, Pieces, Result) :-
+    DecN is (N - 1),
+    number_chars(N, NCodes),
+    atom_chars(NStr, NCodes),
+    initial_pieces(DecN, [NStr|Pieces], Result).
 
 %GameConfig = (GameType, Length, Depth)
-%GameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)
+%GameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)
 %View = 'right' or 'left'
-initial_state((GameType,Length,Depth), GameState):- CurrentPlayer = 1,
-                                             initial_pieces(PlayerOneAvailablePieces),
-                                             initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([], GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+initial_state((GameType,Length,Depth,Turtles), GameState) :- 
+    CurrentPlayer = 1,
+    initial_pieces(Turtles, PlayerOneAvailablePieces),
+    initial_pieces(Turtles, PlayerTwoAvailablePieces),
+    GameState = ([], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+
 %game_over(+GameState, -Winner).
-game_over((_, _, _, _, _, _, _, PlayerOneScore, _, _, _, _), 1):- PlayerOneScore > 2.
-game_over((_, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2.    
+game_over((_, _, _, _, _, _, _, _, PlayerOneScore, _, _, _, _), 1):- PlayerOneScore > 2.
+game_over((_, _, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoScore > 2.    
 
 %display_game(+GameState)
-display_game((Game, _,Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
+display_game((Game, _,Length,Depth, _,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     (Slice > Length ; Slice < 1),
     getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
     drawImage(GameImg),
     drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
 
-display_game((Game, _, Length,Depth,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
+display_game((Game, _, Length,Depth, _,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
     include(match_x(Slice), Game, FilteredGame),
     getGameImg(FilteredGame, Length, _, Depth, CurrentPlayer, View, Slice, GameImg),
     drawImage(GameImg),
@@ -300,9 +306,9 @@ all_pieces_in_old_game([Piece | Rest], OldGame) :-
 
 
 % Case when the piece is not yet on the board for Player 1 and there are no pieces to move in the target position
-move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'),
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 2, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
     % Generate valid X positions
@@ -325,9 +331,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     select(Piece, PlayerOneAvailablePieces, NewPlayerOneAvailablePieces).
 
 % Case when the piece is not yet on the board for Player 1 but the desired position isn't empty
-move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((0, 0, 0, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'),
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 2, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 1 and not already placed on the board
     member(Piece, PlayerOneAvailablePieces),
     % Generate valid X positions
@@ -348,9 +354,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ + 1,
 
-    chained_move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    chained_move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-            (GameWithMovement, _, Length, Depth, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+            (GameWithMovement, _, Length, Depth, Turtles, _, RecursiveNewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 1) | GameWithMovement],
@@ -360,9 +366,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
 
 % Case when there are no pieces to move in the target position 
-move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
     member((X, Y, Z, Piece, CurrentPlayer), Game),
@@ -396,9 +402,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     switch_player(CurrentPlayer, NextPlayer).
 
 % Case when target position isn't empty and in the target position there are pieces to move
-move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
     member((X, Y, Z, Piece, CurrentPlayer), Game),
@@ -428,9 +434,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
     NewNextPieceZ is (NewZ - Z) + NewZ,
-    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
              ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+             (GameWithMovement, _, Length, Depth, Turtles, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
     update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame),
     % Ensure the new moves do NOT undo the last moves
@@ -440,9 +446,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 % Case when the turtle is leaving the board but not scoring
 % Can only be called in a chain reaction
-move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
@@ -473,9 +479,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 % Case when the turtle is crossing Player One's Finish Line
 % If the move is direct, Current Player must be Player One
-move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
       ((X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, 1), Game),
 
@@ -512,9 +518,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
 % Case when the turtle is crossing Player One's Finish Line
 % If the move is chained, Current Player can be anyone
-move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
       ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, NextPlayer, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
@@ -551,9 +557,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 % Case when the turtle is crossing Player Two's Finish Line
 % If the move is direct, Current Player must be Player Two
-move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
       ((X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 1, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, 2), Game),
 
@@ -589,9 +595,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
 
 % Case when the turtle is crossing Player Two's Finish Line
 % If the move is chained, Current Player can be anyone
-move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
       ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, NextPlayer, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
@@ -629,9 +635,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
 
 % Case when the piece is not yet on the board for Player 2 and the desired position is empty
-move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
@@ -654,9 +660,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     select(Piece, PlayerTwoAvailablePieces, NewPlayerTwoAvailablePieces).
 
 % Case when the piece is not yet on the board for Player 2 but the desired position isn't empty
-move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((0, 0, 0, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'),
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, Turtles, 1, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Ensure the piece is available for Player 2 and not already placed on the board
     member(Piece, PlayerTwoAvailablePieces),
     % Generate valid X positions
@@ -676,9 +682,9 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is NewX,
     NewNextPieceZ is NewZ - 1,
-     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+     chained_move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-            (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+            (GameWithMovement, _, Length, Depth, Turtles, _, NewPlayerOneAvailablePieces, RecursiveNewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
     % Add the turtle to the new position, adjust heights and add stacked pieces at the new position
     NewGame = [(NewX, NewHeight, NewZ, Piece, 2) | GameWithMovement],
     % Ensure the new moves do NOT undo the last moves
@@ -699,25 +705,25 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
 
 % Case 1: Move succeeds
 % Attempts to execute the move. If successful, updates the game state and exits without removing or appending pieces.
-chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
      ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
+     (GameWithMovement, _, Length, Depth, Turtles, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _),
      _) :-
     % Attempt recursive move
-    move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
          ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-         (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _)).
+         (GameWithMovement, _, Length, Depth, Turtles, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _)).
 
 % Case 2: Move fails
 % Handles the failure case where the move cannot be executed. Instead, removes the involved pieces and adds them to available pieces.
-chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
+chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, _, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, _), 
      ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-     (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, _),
+     (GameWithMovement, _, Length, Depth, Turtles, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, _),
      AbovePieces) :-
     % Recursive move fails; remove the next piece and above pieces and add them to available pieces
-    \+ move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+    \+ move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, NextPiecePlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
              ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
-             (_, _, _, _, _, _, _, _, _, _, _, _)),
+             (_, _, _, _, _, _, _, _, _, _, _, _, _)),
 
     % Remove and append pieces to handle the failure case
     remove_pieces([(NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer) | AbovePieces], UpdatedGame, GameWithMovement),
@@ -732,7 +738,7 @@ chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, _, PlayerOn
 % - GameState: Current game state as a tuple.
 % - ListOfMoves: List of all possible moves.
 valid_moves(GameState, ListOfMoves) :-
-    GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _),
+    GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _),
     % Use findall to collect all valid moves
     findall(
         ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'direct'),
@@ -823,20 +829,20 @@ player_menu_2(Player1) :-
     getPlayerMenuImg('2', Img),
     drawImage(Img),
     read_valid_option_first_char(['h','c'], 'Choose player 2: ', Option),
-    board_menu(Player1, Option, (2-4)), !.
+    board_menu(Player1, Option, (2-4), 5), !.
 
-board_menu(Player1, 2, Size) :-
+board_menu(Player1, 2, Size, Turtles) :-
     read_valid_option_first_char(['1','2','3'], 'Choose player 2 dificulty level (1 - 3): ', Option),
     Player2 is (Option + 2),
-    board_menu(Player1, Player2, Size), !.
+    board_menu(Player1, Player2, Size, Turtles), !.
 
-board_menu(Player1, Player2, Size) :-
-    getBoardMenuImg(Player1, Player2, Size, Img),
+board_menu(Player1, Player2, Size, Turtles) :-
+    getBoardMenuImg(Player1, Player2, Size, Turtles, Img),
     drawImage(Img),
-    read_valid_option_first_char(['s','b'], 'What do you want to do?: ', Option), !,
-    start_game(Player1, Player2, Size, Option).
+    read_valid_option_first_char(['s','b','t'], 'What do you want to do?: ', Option), !,
+    start_game(Player1, Player2, Size, Turtles, Option).
 
-set_board_size(Player1, Player2, (Length-Depth)) :-
+set_board_size(Player1, Player2, (Length-Depth), Turtles) :-
     number_chars(Length, LengthCodes),
     atom_chars(LengthStr, LengthCodes),
     atom_concat('Set board length (left to right) (current = ', LengthStr, TempStr1),
@@ -847,13 +853,22 @@ set_board_size(Player1, Player2, (Length-Depth)) :-
     atom_concat(TempStr2, '): ', DepthPrompt),
     read_valid_number(1, 99, LengthPrompt, NewLength),
     read_valid_number(1, 99, DepthPrompt, NewDepth), !,
-    board_menu(Player1, Player2, (NewLength-NewDepth)).
+    board_menu(Player1, Player2, (NewLength-NewDepth), Turtles).
 
-start_game(Player1, Player2, Size, 2) :- set_board_size(Player1, Player2, Size).
-start_game(Player1, Player2, (Length-Depth), 1) :-
+set_turtles_number(Player1, Player2, Size, Turtles) :-
+    number_chars(Turtles, TurtlesCodes),
+    atom_chars(TurtlesStr, TurtlesCodes),
+    atom_concat('Set the number of turtles that each player has (current = ', TurtlesStr, TempStr1),
+    atom_concat(TempStr1, '): ', TurtlesPrompt),
+    read_valid_number(3, 99, TurtlesPrompt, NewTurtles), !,
+    board_menu(Player1, Player2, Size, NewTurtles).
+
+start_game(Player1, Player2, Size, Turtles, 3) :- set_turtles_number(Player1, Player2, Size, Turtles).
+start_game(Player1, Player2, Size, Turtles, 2) :- set_board_size(Player1, Player2, Size, Turtles).
+start_game(Player1, Player2, (Length-Depth), Turtles, 1) :-
     get_player_type_string(Player1, Player1Str),
     get_player_type_string(Player2, Player2Str),
-    GameConfig = (Player1Str-Player2Str, Length, Depth),
+    GameConfig = (Player1Str-Player2Str, Length, Depth, Turtles),
     initial_state(GameConfig, GameState),
     display_game(GameState), !,
     game_cycle(GameState).
@@ -905,7 +920,7 @@ choose_move(GameState, 2, BestMove) :-
     findall(Value-Move,
             (member(Move, ListOfMoves),
              move(GameState, Move, NewGameState),
-             GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+             GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
              value(NewGameState, CurrentPlayer, Value)),
             MovesWithValues),
 
@@ -924,12 +939,12 @@ choose_move(GameState, 3, BestMove) :-
 
 % Base case: if depth is 0 or node is terminal, return heuristic value
 minimax(GameState, _, 0, _, Value-none) :-
-    GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-    Player is (3 - CurrentPlayer),
+    GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+    switch_player(CurrentPlayer, Player),
     value(GameState, Player, Value), !.
 minimax(GameState, [], _, _, Value-none) :-
-    GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-    Player is (3 - CurrentPlayer),
+    GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
+    switch_player(CurrentPlayer, Player),
     value(GameState, Player, Value), !.
 
 % Recursive case: maximizing player
@@ -970,7 +985,7 @@ select_view_or_move(GameState, ListOfMoves, Move) :-
         ; select_valid_move(GameState, ListOfMoves, Move)
     ).
 
-change_view((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move) :-
+change_view((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move) :-
     skip_line,
     write('1: Right'), nl,
     write('2: Left'), nl,
@@ -979,23 +994,23 @@ change_view((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePie
     write('5: Cancel'), nl,
     read_valid_number(1, 5, 'What view do you want?: ', Option),
     (
-        Option = 5 -> nl, !, select_view_or_move((Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
+        Option = 5 -> nl, !, select_view_or_move((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
         ; Option = 3, CurrentPlayer = 1 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
-                    NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
+                    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
         ; Option = 3, CurrentPlayer = 2 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
                     NewSlice is (Length - SelectedNumber + 1),
-                    NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, OldGame)
-        ; Option = 4 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)
-        ; Option = 1 -> NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)
-        ; NewGameState = (Game, GameType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame)
+                    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, OldGame)
+        ; Option = 4 -> NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)
+        ; Option = 1 -> NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)
+        ; NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame)
     ),
     display_game(NewGameState), !,
     game_cycle(NewGameState).
 
 select_valid_move(GameState, ListOfMoves, Move) :-
-    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _),
+    GameState = (_, _, Length, _, Turtles, _, _, _, _, _, _, _, _),
     repeat,
-    read_valid_number(1, 5, '', SelectedNumber),
+    read_valid_number(1, Turtles, '', SelectedNumber),
     int_to_char(SelectedNumber, CharNumber),
     (
         member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
@@ -1055,13 +1070,13 @@ display_moves([Move | Rest], Length, Index) :-
     NextIndex is Index + 1,
     display_moves(Rest, Length, NextIndex).
 
-level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _), 0).
-level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _), 1).
-level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _), 2).
-level((_, 'AI3'-_, _, _, _, _, _, _, _, _, _, _), 3).
+level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _, _), 0).
+level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _, _), 1).
+level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _, _), 2).
+level((_, 'AI3'-_, _, _, _, _, _, _, _, _, _, _, _), 3).
 
 % is_human receives a GameState and determines if the left element of GameType is 'H'
-is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).
+is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _, _)).
 
 
 % value/3
@@ -1080,7 +1095,7 @@ is_human((_, 'H'-_, _, _, _, _, _, _, _, _, _, _)).
 % - Value: The resulting evaluation score.
 value(GameState, 1, Value) :-
     % Extract relevant components for Player 1
-    GameState = (Game, _, _, Depth, _, PlayerOneAvailable, _, PlayerOneScore, PlayerTwoScore, _, _, _),
+    GameState = (Game, _, _, Depth, _, _, PlayerOneAvailable, _, PlayerOneScore, PlayerTwoScore, _, _, _),
     StartLine = 1,
     GoalLine = Depth,
 
@@ -1109,7 +1124,7 @@ value(GameState, 1, Value) :-
 
 value(GameState, 2, Value) :-
     % Extract relevant components for Player 2
-    GameState = (Game, _, _, Depth, _, _, PlayerTwoAvailable, PlayerOneScore, PlayerTwoScore, _, _, _),
+    GameState = (Game, _, _, Depth, _, _, _, PlayerTwoAvailable, PlayerOneScore, PlayerTwoScore, _, _, _),
     StartLine = Depth,
     GoalLine = 1,
 
