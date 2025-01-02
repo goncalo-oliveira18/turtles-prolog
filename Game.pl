@@ -73,8 +73,7 @@ evaluate_valid_move([(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer)
     evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, NewStackWeightAboveAcc, [(PieceX, BoardPieceY, PieceZ, BoardPiece, BoardPiecePlayer) | StackPiecesAboveAcc], TargetStackPiecesAcc, CurrentFoundTurtle, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
 % Case 2: Found turtle whose move is being evaluated
-evaluate_valid_move([BoardPiece | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, _ ,TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle):-
-    BoardPiece == (PieceX, PieceY, PieceZ, Piece, CurrentPlayer),
+evaluate_valid_move([(PieceX, PieceY, PieceZ, Piece, CurrentPlayer) | BoardPiecesT], TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, _ ,TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle):-
     !,
     evaluate_valid_move(BoardPiecesT, TargetX, TargetZ, (PieceX, PieceY, PieceZ, Piece, CurrentPlayer), CurrentTargetWeight, CurrentLandingHeight, StackWeightAboveAcc, StackPiecesAboveAcc, TargetStackPiecesAcc, 1, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle).
 
@@ -359,7 +358,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     select(Piece, RecursiveNewPlayerOneAvailablePieces, NewPlayerOneAvailablePieces).
 
 
-% Case when there are no pieces to move in the target position 
+% Case when there are no pieces to move in the target position (Move Left)
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
@@ -438,64 +437,85 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     switch_player(CurrentPlayer, NextPlayer).
 
 
-% Case when the turtle is leaving the board but not scoring
+% Case when the turtle is leaving the board but not scoring (Moving Left)
 % Can only be called in a chain reaction
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
+     ((1, Y, Z, Piece, CurrentPlayer)-(0, NewHeight, Z, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
     % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, CurrentPlayer), Game),
+    member((1, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-
-    % Generate possible movement options
-    (
-        (NewX is X - 1, NewX == 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =:= Length + 1, NewZ = Z)  % Move right
-    ),
+    Y > 0, Z =< Depth,
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    evaluate_valid_move(Game, 0, Z, (1, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
     StackWeightAbove < PieceWeight,
     NewHeight is 1,
 
     % Remove all stacked pieces from the game
-    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, NewGame),
+    remove_pieces([(1, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, NewGame),
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
 
     % Add all the stacked turtles to the AvailablePieces
-    append_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
+    append_pieces([(1, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
     % Switch to the next player
     switch_player(CurrentPlayer, NextPlayer).
 
 
-% Case when the turtle is crossing Player One's Finish Line
-% If the move is direct, Current Player must be Player One
-move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      ((X, Y, Z, Piece, 1)-(NewX, NewHeight, NewZ, Piece, 1), 'direct'), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+% Case when the turtle is leaving the board but not scoring (Moving Right)
+% Can only be called in a chain reaction
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((Length, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, Z, Piece, CurrentPlayer), 'chained'), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :- 
     % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, 1), Game),
+    member((Length, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    
-    % Cross Player One's Finish Line
-    NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
-  
-    % Evaluate the move validity
+    Y > 0, Z =< Depth,
+    NewX is Length + 1,
     char_to_int(Piece, PieceWeight),
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 1), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, Z, (Length, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
     StackWeightAbove < PieceWeight,
     NewHeight is 1,
 
     % Remove all stacked pieces from the game
-    remove_pieces([(X, Y, Z, Piece, 1) | StackPiecesAbove], Game, UpdatedGame),
+    remove_pieces([(Length, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+
+    % Add all the stacked turtles to the AvailablePieces
+    append_pieces([(Length, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], PlayerOneAvailablePieces, PlayerTwoAvailablePieces, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces),
+    % Switch to the next player
+    switch_player(CurrentPlayer, NextPlayer).
+
+% Case when the turtle is crossing Player One's Finish Line (Z == Depth, NewX == X, NewZ == Z + 1)
+% If the move is direct, Current Player must be Player One
+move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+      ((X, Y, Depth, Piece, 1)-(X, NewHeight, NewZ, Piece, 1), 'direct'), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, 2, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+    % Find the current position of the turtle in the Game state
+    member((X, Y, Depth, Piece, 1), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length,
+    
+    % Cross Player One's Finish Line
+    NewZ is Depth + 1,
+  
+    % Evaluate the move validity
+    char_to_int(Piece, PieceWeight),
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Depth, Piece, 1), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    StackWeightAbove < PieceWeight,
+    NewHeight is 1,
+
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Depth, Piece, 1) | StackPiecesAbove], Game, UpdatedGame),
 
     % Combine leaving pieces
-    LeavingPieces = [(X, Y, Z, Piece, 1) | StackPiecesAbove],
+    LeavingPieces = [(X, Y, Depth, Piece, 1) | StackPiecesAbove],
 
     % Count scores for each player
     score_and_collect_pieces(LeavingPieces, 1, PlayerOneIncrement, PlayerTwoAvailablePiecesIncrement),
@@ -510,31 +530,31 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     \+ undoes_last_moves(OldGame, NewGame).
 
 
-% Case when the turtle is crossing Player One's Finish Line
+% Case when the turtle is crossing Player One's Finish Line (Z == Depth, NewX == X, NewZ == Z + 1)
 % If the move is chained, Current Player can be anyone
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
+      ((X, Y, Depth, Piece, CurrentPlayer)-(X, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, CurrentPlayer), Game),
+    member((X, Y, Depth, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
+    X > 0, Y > 0, X =< Length,
     
     % Cross Player One's Finish Line
-    NewZ is Z + 1, NewZ =:= Depth + 1, NewX = X,
+    NewZ is Depth + 1,
   
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Depth, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
     StackWeightAbove < PieceWeight,
     NewHeight is 1,
 
     % Remove all stacked pieces from the game
-    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+    remove_pieces([(X, Y, Depth, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
 
     % Combine leaving pieces
-    LeavingPieces = [(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove],
+    LeavingPieces = [(X, Y, Depth, Piece, CurrentPlayer) | StackPiecesAbove],
 
     % Count scores for each player
     score_and_collect_pieces(LeavingPieces, 1, PlayerOneIncrement, PlayerTwoAvailablePiecesIncrement),
@@ -549,31 +569,27 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     \+ undoes_last_moves(OldGame, NewGame),
     switch_player(CurrentPlayer, NextPlayer).
 
-% Case when the turtle is crossing Player Two's Finish Line
+% Case when the turtle is crossing Player Two's Finish Line (Z == 1 && NewZ == 0 && NewX == X)
 % If the move is direct, Current Player must be Player Two
 move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      ((X, Y, Z, Piece, 2)-(NewX, NewHeight, NewZ, Piece, 2), 'direct'), 
+      ((X, Y, 1, Piece, 2)-(X, NewHeight, 0, Piece, 2), 'direct'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, 1, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, 2), Game),
+    member((X, Y, 1, Piece, 2), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    
-    % Cross Player Two's Finish Line
-    NewZ is Z - 1, NewZ == 0, NewX = X,
-  
+    X > 0, Y > 0, X =< Length,
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, 2), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    evaluate_valid_move(Game, X, 0, (X, Y, 1, Piece, 2), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
     StackWeightAbove < PieceWeight,
     NewHeight is 1,
 
     % Remove all stacked pieces from the game
-    remove_pieces([(X, Y, Z, Piece, 2) | StackPiecesAbove], Game, UpdatedGame),
+    remove_pieces([(X, Y, 1, Piece, 2) | StackPiecesAbove], Game, UpdatedGame),
 
     % Combine leaving pieces
-    LeavingPieces = [(X, Y, Z, Piece, 2) | StackPiecesAbove],
+    LeavingPieces = [(X, Y, 1, Piece, 2) | StackPiecesAbove],
 
     % Count scores for each player
     score_and_collect_pieces(LeavingPieces, 2, PlayerTwoIncrement, PlayerOneAvailablePiecesIncrement),
@@ -587,31 +603,28 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame).
 
-% Case when the turtle is crossing Player Two's Finish Line
+% Case when the turtle is crossing Player Two's Finish Line (Z == 1 && NewZ == 0 && NewX = X)
 % If the move is chained, Current Player can be anyone
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-      ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'chained'), 
+      ((X, Y, 1, Piece, CurrentPlayer)-(X, NewHeight, 0, Piece, CurrentPlayer), 'chained'), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
     % Find the current position of the turtle in the Game state
-    member((X, Y, Z, Piece, CurrentPlayer), Game),
+    member((X, Y, 1, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    
-    % Cross Player Two's Finish Line
-    NewZ is Z - 1, NewZ == 0, NewX = X,
-  
+    X > 0, Y > 0, X =< Length,
+
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
+    evaluate_valid_move(Game, X, 0, (X, Y, 1, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
     StackWeightAbove < PieceWeight,
     NewHeight is 1,
 
     % Remove all stacked pieces from the game
-    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+    remove_pieces([(X, Y, 1, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
 
     % Combine leaving pieces
-    LeavingPieces = [(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove],
+    LeavingPieces = [(X, Y, 1, Piece, CurrentPlayer) | StackPiecesAbove],
 
     % Count scores for each player
     score_and_collect_pieces(LeavingPieces, 2, PlayerTwoIncrement, PlayerOneAvailablePiecesIncrement),
@@ -1157,8 +1170,7 @@ evaluate_pieces(Game, Player, StartLine, GoalLine, TotalValue) :-
 evaluate_pieces([], _, _, _, Acc, Acc).
 
 % Evaluate player's pieces near the goal line (prioritize scoring).
-evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
-    Z == GoalLine, % Near goal line
+evaluate_pieces([(_, _, GoalLine, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
@@ -1182,9 +1194,8 @@ evaluate_pieces([(_, _, Z, Piece, CurrentPlayer)|Rest], CurrentPlayer, StartLine
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
 
 % Evaluate opponent's pieces near the start line (prioritize pushing back).
-evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
+evaluate_pieces([(_, _, StartLine, Piece, Opponent)|Rest], CurrentPlayer, StartLine, GoalLine, Acc, TotalValue) :-
     Opponent \= CurrentPlayer,
-    Z == StartLine, % Near start line
     % Convert piece value to integer weight
     char_to_int(Piece, PieceWeight),
 
