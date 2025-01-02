@@ -360,7 +360,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
 % Case when there are no pieces to move in the target position (Move Left)
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, Z, Piece, CurrentPlayer), _), 
      (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
@@ -368,16 +368,11 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
 
     % Ensure the move is within the board boundaries
     X > 0, Y > 0, X =< Length, Z =< Depth,
-    (
-        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
-        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
-        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
-    ),
+    NewX is X - 1, NewX > 0,
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+    evaluate_valid_move(Game, NewX, Z, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
 
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
@@ -388,32 +383,123 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     %Case when AbovePiece isn't initialized (there is no immediate above piece)
     var(AbovePiece),
     
-    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, UpdatedGame, NewGame),
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, Z, NewHeight, Y, UpdatedGame, NewGame),
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
 
     switch_player(CurrentPlayer, NextPlayer).
 
-% Case when target position isn't empty and in the target position there are pieces to move
+
+% Case when there are no pieces to move in the target position (Move Right)
 move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
-     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), _), 
-     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, Z, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
 
     % Check if the piece is present at the current position
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
     X > 0, Y > 0, X =< Length, Z =< Depth,
-    (
-        (NewX is X - 1, NewX > 0, NewZ = Z);         % Move left
-        (NewX is X + 1, NewX =< Length, NewZ = Z);  % Move right
-        (NewZ is Z - 1, NewZ > 0, NewX = X);        % Move backward
-        (NewZ is Z + 1, NewZ =< Depth, NewX = X)    % Move forward
-    ),
+    NewX is X + 1, NewX =< Length,
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+    evaluate_valid_move(Game, NewX, Z, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
+    var(AbovePiece),
+    
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, Z, NewHeight, Y, UpdatedGame, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+
+    switch_player(CurrentPlayer, NextPlayer).
+
+
+% Case when there are no pieces to move in the target position (Move Backwards)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(X, NewHeight, NewZ, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Z =< Depth,
+    NewZ is Z - 1, NewZ > 0,
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
+    var(AbovePiece),
+    
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], X, NewZ, NewHeight, Y, UpdatedGame, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+
+    switch_player(CurrentPlayer, NextPlayer).
+
+
+% Case when there are no pieces to move in the target position (Move Forward)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(X, NewHeight, NewZ, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Z =< Depth,
+    NewZ is Z + 1, NewZ =< Depth,
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
+    %Case when AbovePiece isn't initialized (there is no immediate above piece)
+    var(AbovePiece),
+    
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], X, NewZ, NewHeight, Y, UpdatedGame, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+
+    switch_player(CurrentPlayer, NextPlayer).
+
+% Case when target position isn't empty and in the target position there are pieces to move (Move Left)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, Z, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 1, Y > 0, X =< Length, Z =< Depth,
+    NewX is X - 1,
+   
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, Z, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
 
     StackWeightAbove < PieceWeight,
     NewHeight is LandingHeight + 1,
@@ -426,16 +512,129 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
     TargetStackWeightAbove =< PieceWeight,
     NewNextPieceX is (NewX - X) + NewX,
+    NewNextPieceZ is Z,
+    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, Z, NewHeight, Y, GameWithMovement, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+    switch_player(CurrentPlayer, NextPlayer).
+
+
+% Case when target position isn't empty and in the target position there are pieces to move (Move Right)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, Z, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X < Length, Z =< Depth,
+    NewX is X + 1, 
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, NewX, Z, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
+    %Case when AbovePiece is initialized (there are pieces to move in the target position)
+    nonvar(AbovePiece),
+    AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
+    TargetStackWeightAbove =< PieceWeight,
+    NewNextPieceX is (NewX - X) + NewX,
+    NewNextPieceZ is Z,
+    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, Z, NewHeight, Y, GameWithMovement, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+    switch_player(CurrentPlayer, NextPlayer).
+
+
+% Case when target position isn't empty and in the target position there are pieces to move (Move Backwards)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(X, NewHeight, NewZ, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 1, Y > 0, X =< Length, Z =< Depth,
+    NewZ is Z - 1,
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
+    %Case when AbovePiece is initialized (there are pieces to move in the target position)
+    nonvar(AbovePiece),
+    AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
+    TargetStackWeightAbove =< PieceWeight,
+    NewNextPieceX is X,
     NewNextPieceZ is (NewZ - Z) + NewZ,
     chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
              ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
              (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
 
-    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], NewX, NewZ, NewHeight, Y, GameWithMovement, NewGame),
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], X, NewZ, NewHeight, Y, GameWithMovement, NewGame),
     % Ensure the new moves do NOT undo the last moves
     \+ undoes_last_moves(OldGame, NewGame),
     switch_player(CurrentPlayer, NextPlayer).
 
+
+% Case when target position isn't empty and in the target position there are pieces to move (Move Forward)
+move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, OldGame), 
+     ((X, Y, Z, Piece, CurrentPlayer)-(X, NewHeight, NewZ, Piece, CurrentPlayer), _), 
+     (NewGame, NextPlayerType-PlayerType, Length, Depth, NextPlayer, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, Game)) :-
+
+    % Check if the piece is present at the current position
+    member((X, Y, Z, Piece, CurrentPlayer), Game),
+
+    % Ensure the move is within the board boundaries
+    X > 0, Y > 0, X =< Length, Z < Depth,
+    NewZ is Z + 1, 
+
+    char_to_int(Piece, PieceWeight),
+    % Evaluate whether the move to the target position is valid
+    evaluate_valid_move(Game, X, NewZ, (X, Y, Z, Piece, CurrentPlayer), _, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, 1),
+
+    StackWeightAbove < PieceWeight,
+    NewHeight is LandingHeight + 1,
+    % Remove all stacked pieces from the game
+    remove_pieces([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], Game, UpdatedGame),
+
+    find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
+    %Case when AbovePiece is initialized (there are pieces to move in the target position)
+    nonvar(AbovePiece),
+    AbovePiece = (NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer),
+    TargetStackWeightAbove =< PieceWeight,
+    NewNextPieceX is X,
+    NewNextPieceZ is (NewZ - Z) + NewZ,
+    chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _, []), 
+             ((NextPieceX, NextPieceY, NextPieceZ, NextPiece, NextPiecePlayer)-(NewNextPieceX, _, NewNextPieceZ, NextPiece, NextPiecePlayer), 'chained'), 
+             (GameWithMovement, _, Length, Depth, _, NewPlayerOneAvailablePieces, NewPlayerTwoAvailablePieces, NewPlayerOneScore, NewPlayerTwoScore, View, 0, _), AbovePieces),
+
+    update_stack_positions([(X, Y, Z, Piece, CurrentPlayer) | StackPiecesAbove], X, NewZ, NewHeight, Y, GameWithMovement, NewGame),
+    % Ensure the new moves do NOT undo the last moves
+    \+ undoes_last_moves(OldGame, NewGame),
+    switch_player(CurrentPlayer, NextPlayer).
 
 % Case when the turtle is leaving the board but not scoring (Moving Left)
 % Can only be called in a chain reaction
@@ -1247,5 +1446,11 @@ turtles_stack_weight([(StackX, PieceY, StackZ, _, _) | PiecesT], StackX, StackY,
 
 % Case 3: A turtle not in the same stack (either X \= StackX or Z \= StackZ).
 turtles_stack_weight([(PieceX, _, PieceZ, _, _) | PiecesT], StackX, StackY, StackZ, Weight, Acc) :-
-    (PieceX \= StackX; PieceZ \= StackZ),
+    not_same_stack(PieceX, PieceZ, StackX, StackZ),
     turtles_stack_weight(PiecesT, StackX, StackY, StackZ, Weight, Acc).
+
+% Helper predicate to check if a turtle is not in the same stack.
+not_same_stack(PieceX, _, StackX, _) :-
+    PieceX \= StackX, !.
+not_same_stack(_, PieceZ, _, StackZ) :-
+    PieceZ \= StackZ.
