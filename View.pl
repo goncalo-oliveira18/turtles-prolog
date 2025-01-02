@@ -134,19 +134,32 @@ drawImage([HImg|TImg]) :- write(HImg), nl, drawImage(TImg).
 
 % drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore)
 % Writes the Game State to the console
-drawGameState(1, _, _, PlayerOneScore, PlayerTwoScore) :-
+drawGameState(1, PlayerOneAvailablePieces, _, PlayerOneScore, PlayerTwoScore) :-
     write('Player\'s 1 turn to play!'), nl,
     nl,
     write('Your score: '), write(PlayerOneScore), write('/3'), nl,
     write('Player\'s 2 score: '), write(PlayerTwoScore), write('/3'), nl,
+    nl,
+    drawUnhatchedTurtles(PlayerOneAvailablePieces), nl,
     nl.
 
-drawGameState(2, _, _, PlayerOneScore, PlayerTwoScore) :-
+drawGameState(2, _, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore) :-
     write('Player\'s 2 turn to play!'), nl,
     nl,
     write('Your score: '), write(PlayerTwoScore), write('/3'), nl,
     write('Player\'s 1 score: '), write(PlayerOneScore), write('/3'), nl,
+    nl,
+    drawUnhatchedTurtles(PlayerTwoAvailablePieces), nl,
     nl.
+
+% drawUnhatchedTurtles(Turtles)
+% Writes the unhatched turtles to the console
+drawUnhatchedTurtles([]) :- write('All turtles are hatched.').
+drawUnhatchedTurtles(Turtles) :- write('Your unhatched turtles: '), drawUnhatchedTurtles(Turtles, _).
+drawUnhatchedTurtles([H|[]], _) :- write(H).
+drawUnhatchedTurtles([H|T], _) :-
+    write(H), write(', '),
+    drawUnhatchedTurtles(T, _).
 
 display_AI_move(Move, GameState) :-
     Move = ((X1, _, D1, Block, _)-(_, _, _, _, _),_),
@@ -919,14 +932,6 @@ turtles above it.
   stack.
   2. The moving turtle must be strong enough to push the combined weight
   of any turtles above the turtle it climbs.
-
-RESOLVING MOVEMENT METHODICALLY:
-- When a turtle moves into a stack or one or more turtles:
-  1. Go through the stack’s turtles from bottom to top.
-  2. See if the moving turtle is small enough to climb and strong enough
-  to push all turtles above it.
-  3. The first turtle large enough to stop the moving turtle determines
-  the result.
 
 RETURNING TO THE NEST:
 - A turtle is returned to its owner’s nest if it is pushed or carried:
