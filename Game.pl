@@ -367,8 +367,8 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    NewX is X - 1, NewX > 0,
+    X > 1, Z > 0, X =< Length, Z =< Depth,
+    NewX is X - 1, 
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -399,8 +399,8 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    NewX is X + 1, NewX =< Length,
+    X > 0, Z > 0, X < Length, Z =< Depth,
+    NewX is X + 1,
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -431,8 +431,8 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    NewZ is Z - 1, NewZ > 0,
+    X > 0, Z > 1, X =< Length, Z =< Depth,
+    NewZ is Z - 1,
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -463,8 +463,8 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z =< Depth,
-    NewZ is Z + 1, NewZ =< Depth,
+    X > 0, Z > 0, X =< Length, Z < Depth,
+    NewZ is Z + 1,
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -494,7 +494,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 1, Y > 0, X =< Length, Z =< Depth,
+    X > 1, Z > 0, X =< Length, Z =< Depth,
     NewX is X - 1,
    
     char_to_int(Piece, PieceWeight),
@@ -532,7 +532,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X < Length, Z =< Depth,
+    X > 0, Z > 0, X < Length, Z =< Depth,
     NewX is X + 1, 
 
     char_to_int(Piece, PieceWeight),
@@ -570,7 +570,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 1, Y > 0, X =< Length, Z =< Depth,
+    X > 0, Z > 1, X =< Length, Z =< Depth,
     NewZ is Z - 1,
 
     char_to_int(Piece, PieceWeight),
@@ -608,7 +608,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length, Z < Depth,
+    X > 0, Z > 0, X =< Length, Z < Depth,
     NewZ is Z + 1, 
 
     char_to_int(Piece, PieceWeight),
@@ -645,7 +645,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((1, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    Y > 0, Z =< Depth,
+    Z > 0, Z =< Depth,
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
     evaluate_valid_move(Game, 0, Z, (1, Y, Z, Piece, CurrentPlayer), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
@@ -672,7 +672,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((Length, Y, Z, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    Y > 0, Z =< Depth,
+    Z > 0, Z =< Depth,
     NewX is Length + 1,
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
@@ -699,7 +699,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     member((X, Y, Depth, Piece, 1), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length,
+    X > 0, X =< Length,
     
     % Cross Player One's Finish Line
     NewZ is Depth + 1,
@@ -738,7 +738,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, Depth, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length,
+    X > 0, X =< Length,
     
     % Cross Player One's Finish Line
     NewZ is Depth + 1,
@@ -777,7 +777,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     member((X, Y, 1, Piece, 2), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length,
+    X > 0, X =< Length,
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
     evaluate_valid_move(Game, X, 0, (X, Y, 1, Piece, 2), 1000, 0, StackWeightAbove, StackPiecesAbove, [], 1),
@@ -811,7 +811,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, CurrentPlayer, PlayerOneAv
     member((X, Y, 1, Piece, CurrentPlayer), Game),
 
     % Ensure the move is within the board boundaries
-    X > 0, Y > 0, X =< Length,
+    X > 0, X =< Length,
 
     % Evaluate the move validity
     char_to_int(Piece, PieceWeight),
