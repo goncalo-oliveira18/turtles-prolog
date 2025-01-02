@@ -994,12 +994,12 @@ get_move_Str(((X1, _, D1, _, 2)-(X2, _, _, Block, 2), _), Length, MoveStr) :-
     atom_concat(TempStr2, X2Str, MoveStr).
 get_move_Str(((X1, _, _, _, 1)-(X2, _, _, _, 1), _), _, 'Move Left') :- X1 > X2.
 get_move_Str(((X1, _, _, _, 1)-(X2, _, _, _, 1), _), _, 'Move Right') :- X1 < X2.
-get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Down') :- D1 > D2.
-get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Up') :- D1 < D2.
+get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Backwards') :- D1 > D2.
+get_move_Str(((_, _, D1, _, 1)-(_, _, D2, _, 1), _), _, 'Move Forward') :- D1 < D2.
 get_move_Str(((X1, _, _, _, 2)-(X2, _, _, _, 2), _), _, 'Move Right') :- X1 > X2.
 get_move_Str(((X1, _, _, _, 2)-(X2, _, _, _, 2), _), _, 'Move Left') :- X1 < X2.
-get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Up') :- D1 > D2.
-get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Down') :- D1 < D2.
+get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Forward') :- D1 > D2.
+get_move_Str(((_, _, D1, _, 2)-(_, _, D2, _, 2), _), _, 'Move Backwards') :- D1 < D2.
 
 % display_moves/3
 % Displays all valid moves with an index.
