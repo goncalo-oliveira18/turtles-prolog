@@ -802,10 +802,16 @@ char_to_lower(Char, Char).
 play :-
     getMainMenuImg(Img),
     drawImage(Img),
-    read_valid_option_first_char(['p','q'], 'What do you want to do?: ', Option),
+    read_valid_option_first_char(['p','h','q'], 'What do you want to do?: ', Option),
     player_menu_1(Option), !.
 
-player_menu_1(2) :- !.
+player_menu_1(3) :- !.
+player_menu_1(2) :-
+    getRulesImg(Img),
+    drawImage(Img),
+    write('Press ENTER to go back to main menu: '),
+    skip_line,
+    !, play.
 player_menu_1(1) :-
     getPlayerMenuImg('1', Img),
     drawImage(Img),

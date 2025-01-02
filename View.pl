@@ -470,9 +470,103 @@ getMainMenuImg(27, ['                                       `-._-_-_.-\''|Img]) 
 getMainMenuImg(28, [''|Img]) :- getMainMenuImg(29, Img).
 getMainMenuImg(29, [''|Img]) :- getMainMenuImg(30, Img).
 getMainMenuImg(30, ['                                      (P)lay'|Img]) :- getMainMenuImg(31, Img).
-getMainMenuImg(31, ['                                      (Q)uit'|Img]) :- getMainMenuImg(32, Img).
-getMainMenuImg(32, [''|Img]) :- getMainMenuImg(33, Img).
-getMainMenuImg(33, ['']).
+getMainMenuImg(31, ['                                      (H)elp'|Img]) :- getMainMenuImg(32, Img).
+getMainMenuImg(32, ['                                      (Q)uit'|Img]) :- getMainMenuImg(33, Img).
+getMainMenuImg(33, [''|Img]) :- getMainMenuImg(34, Img).
+getMainMenuImg(34, ['']).
+
+% getMainMenuImg(Image)
+% Gets the main menu image.
+getRulesImg(Img) :- getRulesImg(1, Img).
+getRulesImg(1, [''|Img]) :- getRulesImg(2, Img).
+getRulesImg(2, ['PLAYTIME: 15 MINUTES'|Img]) :- getRulesImg(3, Img).
+getRulesImg(3, ['PLAYERS: 2'|Img]) :- getRulesImg(4, Img).
+getRulesImg(4, [''|Img]) :- getRulesImg(5, Img).
+getRulesImg(5, ['--------------------------------------------------------------------------'|Img]) :- getRulesImg(6, Img).
+getRulesImg(6, [''|Img]) :- getRulesImg(7, Img).
+getRulesImg(7, ['DEFINITIONS:'|Img]) :- getRulesImg(8, Img).
+getRulesImg(8, ['- Each player has 5 turtles of their color, WHITE or BLACK'|Img]) :- getRulesImg(9, Img).
+getRulesImg(9, ['- Each turtle bears a single number representing three attributes at once:'|Img]) :- getRulesImg(10, Img).
+getRulesImg(10, ['  - STRENGTH'|Img]) :- getRulesImg(11, Img).
+getRulesImg(11, ['  - SIZE'|Img]) :- getRulesImg(12, Img).
+getRulesImg(12, ['  - WEIGHT'|Img]) :- getRulesImg(13, Img).
+getRulesImg(13, ['- The goal of the game is to be the first player to get three of their'|Img]) :- getRulesImg(14, Img).
+getRulesImg(14, ['turtles past their opponent\'s end of the board.'|Img]) :- getRulesImg(15, Img).
+getRulesImg(15, [''|Img]) :- getRulesImg(16, Img).
+getRulesImg(16, ['--------------------------------------------------------------------------'|Img]) :- getRulesImg(17, Img).
+getRulesImg(17, [''|Img]) :- getRulesImg(18, Img).
+getRulesImg(18, ['GAMEPLAY:'|Img]) :- getRulesImg(19, Img).
+getRulesImg(19, ['- Turtles on the board interact by PUSHING and STACKING on top of each'|Img]) :- getRulesImg(20, Img).
+getRulesImg(20, ['other, depending on their attributes (numbers). You\'ll have to use these'|Img]) :- getRulesImg(21, Img).
+getRulesImg(21, ['behaviors to your advantage to win.'|Img]) :- getRulesImg(22, Img).
+getRulesImg(22, ['- Starting with White, players alternate taking turns moving one turtle'|Img]) :- getRulesImg(23, Img).
+getRulesImg(23, ['per turn.'|Img]) :- getRulesImg(24, Img).
+getRulesImg(24, [''|Img]) :- getRulesImg(25, Img).
+getRulesImg(25, ['MOVING:'|Img]) :- getRulesImg(26, Img).
+getRulesImg(26, ['Each turn, move one turtle in one of three ways:'|Img]) :- getRulesImg(27, Img).
+getRulesImg(27, ['1. FORWARD MOVEMENT:'|Img]) :- getRulesImg(28, Img).
+getRulesImg(28, ['   - Move a turtle from your nest onto the board (HATCHING). It must move'|Img]) :- getRulesImg(29, Img).
+getRulesImg(29, ['   to one of the first spaces closest to you.'|Img]) :- getRulesImg(30, Img).
+getRulesImg(30, ['2. BOARD MOVEMENT:'|Img]) :- getRulesImg(31, Img).
+getRulesImg(31, ['   - Move one of your turtles already on the board to an adjacent,'|Img]) :- getRulesImg(32, Img).
+getRulesImg(32, ['   non-diagonal space on the board.'|Img]) :- getRulesImg(33, Img).
+getRulesImg(33, ['3. SCORING MOVES:'|Img]) :- getRulesImg(34, Img).
+getRulesImg(34, ['   - Move one of your turtles on the far end of the board off the board'|Img]) :- getRulesImg(35, Img).
+getRulesImg(35, ['   (gain one point).'|Img]) :- getRulesImg(36, Img).
+getRulesImg(36, [''|Img]) :- getRulesImg(37, Img).
+getRulesImg(37, ['MOVEMENT REQUIREMENTS:'|Img]) :- getRulesImg(38, Img).
+getRulesImg(38, ['- If moving into an occupied space, the turtle must either CLIMB (stack on'|Img]) :- getRulesImg(39, Img).
+getRulesImg(39, ['top) or PUSH the turtle(s).'|Img]) :- getRulesImg(40, Img).
+getRulesImg(40, ['- A turtle cannot move if the combined weight of turtles stacked above it'|Img]) :- getRulesImg(41, Img).
+getRulesImg(41, ['equals or exceeds its strength. For example, a turtle with strength 3'|Img]) :- getRulesImg(42, Img).
+getRulesImg(42, ['cannot move if it has 2 and 1 stacked on top.'|Img]) :- getRulesImg(43, Img).
+getRulesImg(43, ['- You cannot undo your opponent\'s last move. This means returning the'|Img]) :- getRulesImg(44, Img).
+getRulesImg(44, ['board to its exact prior state is illegal.'|Img]) :- getRulesImg(45, Img).
+getRulesImg(45, [''|Img]) :- getRulesImg(46, Img).
+getRulesImg(46, ['PUSHING:'|Img]) :- getRulesImg(47, Img).
+getRulesImg(47, ['- A turtle that moves into a space occupied by another turtle PUSHES it if'|Img]) :- getRulesImg(48, Img).
+getRulesImg(48, ['the moving turtle\'s STRENGTH is greater than or equal to the combined'|Img]) :- getRulesImg(49, Img).
+getRulesImg(49, ['weight of the other turtle and any turtles stacked above it.'|Img]) :- getRulesImg(50, Img).
+getRulesImg(50, ['- The pushed turtle moves ONE SPACE in the direction of movement.'|Img]) :- getRulesImg(51, Img).
+getRulesImg(51, [''|Img]) :- getRulesImg(52, Img).
+getRulesImg(52, ['EXAMPLES:'|Img]) :- getRulesImg(53, Img).
+getRulesImg(53, ['- A turtle with strength 4 pushes a stack of weight 2+1.'|Img]) :- getRulesImg(54, Img).
+getRulesImg(54, ['- A turtle with strength 2 CANNOT push a stack of weight 2+1.'|Img]) :- getRulesImg(55, Img).
+getRulesImg(55, [''|Img]) :- getRulesImg(56, Img).
+getRulesImg(56, ['CLIMBING:'|Img]) :- getRulesImg(57, Img).
+getRulesImg(57, ['- A turtle that moves into a space occupied by a LARGER turtle CLIMBS onto'|Img]) :- getRulesImg(58, Img).
+getRulesImg(58, ['the larger turtle\'s back, stacking on top of it.'|Img]) :- getRulesImg(59, Img).
+getRulesImg(59, ['- Whenever a turtle moves, any turtles stacked on top of it move along'|Img]) :- getRulesImg(60, Img).
+getRulesImg(60, ['with it.'|Img]) :- getRulesImg(61, Img).
+getRulesImg(61, [''|Img]) :- getRulesImg(62, Img).
+getRulesImg(62, ['CLIMBING AND PUSHING TOGETHER:'|Img]) :- getRulesImg(63, Img).
+getRulesImg(63, ['- A turtle moving into a stack of turtles doesn\'t always go to the very'|Img]) :- getRulesImg(64, Img).
+getRulesImg(64, ['top of the stack. It might climb on a turtle inside the stack, pushing any'|Img]) :- getRulesImg(65, Img).
+getRulesImg(65, ['turtles above it.'|Img]) :- getRulesImg(66, Img).
+getRulesImg(66, ['- The following rules apply:'|Img]) :- getRulesImg(67, Img).
+getRulesImg(67, ['  1. The moving turtle must be small enough to climb the turtle in the'|Img]) :- getRulesImg(68, Img).
+getRulesImg(68, ['  stack.'|Img]) :- getRulesImg(69, Img).
+getRulesImg(69, ['  2. The moving turtle must be strong enough to push the combined weight'|Img]) :- getRulesImg(70, Img).
+getRulesImg(70, ['  of any turtles above the turtle it climbs.'|Img]) :- getRulesImg(71, Img).
+getRulesImg(71, [''|Img]) :- getRulesImg(72, Img).
+getRulesImg(72, ['RETURNING TO THE NEST:'|Img]) :- getRulesImg(73, Img).
+getRulesImg(73, ['- A turtle is returned to its owner\'s nest if it is pushed or carried:'|Img]) :- getRulesImg(74, Img).
+getRulesImg(74, ['  1. Off one of the sides of the board.'|Img]) :- getRulesImg(75, Img).
+getRulesImg(75, ['  2. Off its owner\'s end of the board.'|Img]) :- getRulesImg(76, Img).
+getRulesImg(76, ['  3. Into a space it can\'t move to.'|Img]) :- getRulesImg(77, Img).
+getRulesImg(77, ['- Any turtles stacked on top of a returning turtle also get returned'|Img]) :- getRulesImg(78, Img).
+getRulesImg(78, ['cannot be returned.'|Img]) :- getRulesImg(79, Img).
+getRulesImg(79, [''|Img]) :- getRulesImg(80, Img).
+getRulesImg(80, ['--------------------------------------------------------------------------'|Img]) :- getRulesImg(81, Img).
+getRulesImg(81, [''|Img]) :- getRulesImg(82, Img).
+getRulesImg(82, ['END OF GAME:'|Img]) :- getRulesImg(83, Img).
+getRulesImg(83, ['- When a turtle moves off the far end of the board, it becomes no longer'|Img]) :- getRulesImg(84, Img).
+getRulesImg(84, ['available to play. It has scored.'|Img]) :- getRulesImg(85, Img).
+getRulesImg(85, ['- The first player to score any three of their turtles wins.'|Img]) :- getRulesImg(86, Img).
+getRulesImg(86, [''|Img]) :- getRulesImg(87, Img).
+getRulesImg(87, ['FOR RULES AND QUESTIONS:'|Img]) :- getRulesImg(88, Img).
+getRulesImg(88, ['Visit https://turtlesgame.xyz/'|Img]) :- getRulesImg(89, Img).
+getRulesImg(89, [''|Img]).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
@@ -753,6 +847,104 @@ Set board depth (current = 4):
    / ********* \  
  /  ***********  \
 -------------------
+*/
+
+/*
+PLAYTIME: 15 MINUTES
+PLAYERS: 2
+
+--------------------------------------------------------------------------
+
+DEFINITIONS:
+- Each player has 5 turtles of their color, WHITE or BLACK
+- Each turtle bears a single number representing three attributes at once:
+  - STRENGTH
+  - SIZE
+  - WEIGHT
+- The goal of the game is to be the first player to get three of their
+turtles past their opponent’s end of the board.
+
+--------------------------------------------------------------------------
+
+GAMEPLAY:
+- Turtles on the board interact by PUSHING and STACKING on top of each
+other, depending on their attributes (numbers). You’ll have to use these
+behaviors to your advantage to win.
+- Starting with White, players alternate taking turns moving one turtle
+per turn.
+
+MOVING:
+Each turn, move one turtle in one of three ways:
+1. FORWARD MOVEMENT:
+   - Move a turtle from your nest onto the board (HATCHING). It must move
+   to one of the first spaces closest to you.
+2. BOARD MOVEMENT:
+   - Move one of your turtles already on the board to an adjacent,
+   non-diagonal space on the board.
+3. SCORING MOVES:
+   - Move one of your turtles on the far end of the board off the board
+   (gain one point).
+
+MOVEMENT REQUIREMENTS:
+- If moving into an occupied space, the turtle must either CLIMB (stack on
+top) or PUSH the turtle(s).
+- A turtle cannot move if the combined weight of turtles stacked above it
+equals or exceeds its strength. For example, a turtle with strength 3
+cannot move if it has 2 and 1 stacked on top.
+- You cannot undo your opponent’s last move. This means returning the
+board to its exact prior state is illegal.
+
+PUSHING:
+- A turtle that moves into a space occupied by another turtle PUSHES it if
+the moving turtle’s STRENGTH is greater than or equal to the combined
+weight of the other turtle and any turtles stacked above it.
+- The pushed turtle moves ONE SPACE in the direction of movement.
+
+EXAMPLES:
+- A turtle with strength 4 pushes a stack of weight 2+1.
+- A turtle with strength 2 CANNOT push a stack of weight 2+1.
+
+CLIMBING:
+- A turtle that moves into a space occupied by a LARGER turtle CLIMBS onto
+the larger turtle’s back, stacking on top of it.
+- Whenever a turtle moves, any turtles stacked on top of it move along
+with it.
+
+CLIMBING AND PUSHING TOGETHER:
+- A turtle moving into a stack of turtles doesn’t always go to the very
+top of the stack. It might climb on a turtle inside the stack, pushing any
+turtles above it.
+- The following rules apply:
+  1. The moving turtle must be small enough to climb the turtle in the
+  stack.
+  2. The moving turtle must be strong enough to push the combined weight
+  of any turtles above the turtle it climbs.
+
+RESOLVING MOVEMENT METHODICALLY:
+- When a turtle moves into a stack or one or more turtles:
+  1. Go through the stack’s turtles from bottom to top.
+  2. See if the moving turtle is small enough to climb and strong enough
+  to push all turtles above it.
+  3. The first turtle large enough to stop the moving turtle determines
+  the result.
+
+RETURNING TO THE NEST:
+- A turtle is returned to its owner’s nest if it is pushed or carried:
+  1. Off one of the sides of the board.
+  2. Off its owner’s end of the board.
+  3. Into a space it can't move to.
+- Any turtles stacked on top of a returning turtle also get returned
+cannot be returned.
+
+--------------------------------------------------------------------------
+
+END OF GAME:
+- When a turtle moves off the far end of the board, it becomes no longer
+available to play. It has scored.
+- The first player to score any three of their turtles wins.
+
+FOR RULES AND QUESTIONS:
+Visit https://turtlesgame.xyz/
 */
 
 
