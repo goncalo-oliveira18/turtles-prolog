@@ -311,8 +311,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, StackWeightAbove, _, TargetStackPieces,0),
-    StackWeightAbove < PieceWeight,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, _, _, TargetStackPieces,0),
     NewHeight is LandingHeight + 1,
 
     find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
@@ -338,8 +337,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 1, PlayerOneAvailablePiece
     char_to_int(Piece, PieceWeight),
 
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, StackWeightAbove, _, TargetStackPieces, 0),
-    StackWeightAbove < PieceWeight,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, _, _, TargetStackPieces, 0),
     NewHeight is LandingHeight + 1,
 
     find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, TargetStackWeightAbove, AbovePieces),
@@ -642,8 +640,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
 
     char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, StackWeightAbove, _, TargetStackPieces,0),
-    StackWeightAbove < PieceWeight,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, _, _, TargetStackPieces,0),
     NewHeight is LandingHeight + 1,
 
     find_immediate_above(TargetStackPieces, LandingHeight, AbovePiece, _, _),
@@ -669,8 +666,7 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, 2, PlayerOneAvailablePiece
     char_to_int(Piece, PieceWeight),
 
     % Evaluate whether the move to the target position is valid
-    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, StackWeightAbove, _, TargetStackPieces, 0),
-    StackWeightAbove < PieceWeight,
+    evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, _, _, TargetStackPieces, 0),
     NewHeight is LandingHeight + 1,
 
     find_immediate_above(TargetStackPieces, LandingHeight,AbovePiece, TargetStackWeightAbove, AbovePieces),
@@ -1136,7 +1132,7 @@ value(GameState, 2, Value) :-
     length(BlockPenalties, BlockPenaltyCount),
 
     % Prioritize scoring points, advancing multiple pieces, and avoid blocking moves
-    Value is PiecesValue + 120 * (PlayerTwoScore - PlayerOneScore) + AvailablePieces + DiversityBonus * 10 - BlockPenaltyCount * 20.
+    Value is PiecesValue + 150 * (PlayerTwoScore - PlayerOneScore) + AvailablePieces + DiversityBonus * 10 - BlockPenaltyCount * 20.
 % evaluate_pieces/5
 % Computes the total evaluation value for all pieces based on their position and weight.
 % Parameters:
@@ -1205,7 +1201,7 @@ evaluate_pieces([(_, _, Z, Piece, Opponent)|Rest], CurrentPlayer, StartLine, Goa
 
     % Penalize opponent progress
     DistanceToStart is abs(Z - StartLine),
-    BaseValue is -1 * (PieceWeight * 8 + DistanceToStart * DistanceToStart), % Quadratic penalty
+    BaseValue is -1 * (PieceWeight * 6 + DistanceToStart * DistanceToStart), % Quadratic penalty
 
     NewAcc is Acc + BaseValue,
     evaluate_pieces(Rest, CurrentPlayer, StartLine, GoalLine, NewAcc, TotalValue).
