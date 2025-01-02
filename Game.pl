@@ -918,17 +918,19 @@ choose_move(GameState, 3, BestMove) :-
     \+is_human(GameState),
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
-    minimax(GameState, ListOfMoves, 3, false, Value-BestMove),
+    minimax(GameState, ListOfMoves, 3, true, Value-BestMove),
     display_AI_move(BestMove, GameState).
 
 
 % Base case: if depth is 0 or node is terminal, return heuristic value
 minimax(GameState, _, 0, _, Value-none) :-
     GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-    value(GameState, CurrentPlayer, Value), !.
+    Player is (3 - CurrentPlayer),
+    value(GameState, Player, Value), !.
 minimax(GameState, [], _, _, Value-none) :-
     GameState = (_, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
-    value(GameState, CurrentPlayer, Value), !.
+    Player is (3 - CurrentPlayer),
+    value(GameState, Player, Value), !.
 
 % Recursive case: maximizing player
 minimax(GameState, ListOfMoves, Depth, true, MoveWithValue) :-
