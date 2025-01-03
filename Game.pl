@@ -1049,7 +1049,7 @@ chained_move((UpdatedGame, PlayerType-NextPlayerType, Length, Depth, Turtles, _,
 % - GameState: Current game state as a tuple.
 % - ListOfMoves: List of all possible moves.
 valid_moves(GameState, ListOfMoves) :-
-    GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _),
+    GameState = (_, _, _, _, _, CurrentPlayer, _, _, _, _, _, _, _),
     % Use findall to collect all valid moves
     findall(
         ((X, Y, Z, Piece, CurrentPlayer)-(NewX, NewHeight, NewZ, Piece, CurrentPlayer), 'direct'),
