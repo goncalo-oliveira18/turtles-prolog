@@ -163,12 +163,13 @@ drawUnhatchedTurtles([H|T], _) :-
 
 display_AI_move(Move, GameState) :-
     Move = ((X1, _, D1, Block, _)-(_, _, _, _, _),_),
-    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _, _),
+    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _, WaitAI, _),
     write('I will '),
     get_move_Str(Move, Length, MoveStr),
     write(MoveStr),
     if_then((\+((X1 = 0, D1 = 0))), (write(' turtle '), write(Block))),
-    nl, !.
+    nl,
+    if_then(WaitAI, (nl, write('Press ENTER to continue: '), skip_line, !)).
 
 /*  Helper to sort,
     from high to low Depth,
@@ -601,28 +602,35 @@ getPlayerMenuImg(20, _, ['']).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
-getBoardMenuImg(Player1, Player2, Size, Turtles, Img) :- getBoardMenuImg(1, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(1, Player1, Player2, Size, Turtles, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(2, Player1, Player2, Size, Turtles, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(3, Player1, Player2, Size, Turtles, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(4, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(5, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(6, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(7, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(8, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(9, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(10, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(11, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(12, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(13, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(14, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(15, Player1, Player2, Size, Turtles, ['    (  <\')=<   (    ,/.                                      )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(16, Player1, Player2, Size, Turtles, ['     )     (    ) <\')  `=<   (S)tart Game              )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(17, Player1, Player2, Size, Turtles, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(18, Player1, Player2, Size, Turtles, [Str|Img]) :- getFormatedNumber_len2(Turtles, TurtlesStr), atom_concat('    (      (    )            (T)urtles: ', TurtlesStr, Str1), atom_concat(Str1, '             )    (           ', Str), getBoardMenuImg(19, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(19, Player1, Player2, Size, Turtles, ['_____)______)__(______________________________________(______)__________'|Img]) :- getBoardMenuImg(20, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(20, Player1, Player2, Size, Turtles, [''|Img]) :- getBoardMenuImg(21, Player1, Player2, Size, Turtles, Img).
-getBoardMenuImg(21, _, _, _, _, ['']).
+getBoardMenuImg(Player1, Player2, Size, Turtles, WaitAI, Img) :- getBoardMenuImg(1, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(1, Player1, Player2, Size, Turtles, WaitAI, [''|Img]) :- getBoardMenuImg(2, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(2, Player1, Player2, Size, Turtles, WaitAI, ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getBoardMenuImg(3, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(3, Player1, Player2, Size, Turtles, WaitAI, ['        .         PLAYER  1                PLAYER  2         .  __      '|Img]) :- getBoardMenuImg(4, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(4, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(1, Player1, Player2, '             ', '      ', '      /o \\/    ', Str), getBoardMenuImg(5, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(5, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(2, Player1, Player2, '         .   ', '      ', '      \\__/\\    ', Str), getBoardMenuImg(6, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(6, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(3, Player1, Player2, '     \\   .   ', '      ', '               ', Str), getBoardMenuImg(7, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(7, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(4, Player1, Player2, '     /\\ .    ', '      ', '               ', Str), getBoardMenuImg(8, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(8, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(5, Player1, Player2, '   >=)\'>     ', '      ', '               ', Str), getBoardMenuImg(9, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(9, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(6, Player1, Player2, '     \\/      ', '  VS  ', '   .           ', Str), getBoardMenuImg(10, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(10, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(7, Player1, Player2, '     /       ', '      ', '    .   __     ', Str), getBoardMenuImg(11, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(11, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(8, Player1, Player2, '             ', '      ', '       <\'_><   ', Str), getBoardMenuImg(12, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(12, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(9, Player1, Player2, '             ', '      ', '        `      ', Str), getBoardMenuImg(13, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(13, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(10, Player1, Player2, '    (        ', '      ', '               ', Str), getBoardMenuImg(14, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(14, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardMenuPlayerLine(11, Player1, Player2, '     )  /,   ', '      ', '   (           ', Str), getBoardMenuImg(15, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(15, Player1, Player2, Size, Turtles, WaitAI, ['    (  <\')=<   (    ,/.                                      )          '|Img]) :- getBoardMenuImg(16, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(16, Player1, Player2, Size, Turtles, WaitAI, ['     )     (    ) <\')  `=<   (S)tart Game              )    (           '|Img]) :- getBoardMenuImg(17, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(17, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getBoardSizeStr(Size, SizeStr), atom_concat('    (       )  (   ``\\``  (B)oard Size: ', SizeStr, Str1), atom_concat(Str1, '       (      )          ', Str), getBoardMenuImg(18, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(18, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :- getFormatedNumber_len2(Turtles, TurtlesStr), atom_concat('    (      (    )            (T)urtles: ', TurtlesStr, Str1), atom_concat(Str1, '             )    (           ', Str), getBoardMenuImg(19, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(19, 1, 1, Size, Turtles, WaitAI, ['_____)______)__(______________________________________(______)__________'|Img]) :- getBoardMenuImg(20, 1, 1, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(19, Player1, Player2, Size, Turtles, WaitAI, [Str|Img]) :-
+    if_then_else(WaitAI, (WaitAIStr = 'TRUE '), (WaitAIStr = 'FALSE')),
+    atom_concat('     )      )  (       (P)ause on AI play: ', WaitAIStr, Partial),
+    atom_concat(Partial, '      (      )          ', Str),
+    getBoardMenuImg(20, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(20, 1, 1, Size, Turtles, WaitAI, [''|Img]) :- getBoardMenuImg(21, 1, 1, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(20, Player1, Player2, Size, Turtles, WaitAI, ['____(______(____)______________________________________)____(___________'|Img]) :- getBoardMenuImg(21, Player1, Player2, Size, Turtles, WaitAI, Img).
+getBoardMenuImg(21, 1, 1, _, _, _, ['']).
+getBoardMenuImg(21, _, _, _, _, _, ['','']).
 
 % getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
 % Gets the N line of the Players characters in the Board Menu Image.
@@ -818,6 +826,10 @@ _____)_____(____)______________________________________)____(___________
     (       )  (   ``\``  (B)oard Size: 2 - 4         (      )          
     (      (    )            (T)urtles: 5              )    (           
 _____)______)__(______________________________________(______)__________
+
+
+     )      )  (       (P)ause on AI play: false      (      )          
+____(______(____)______________________________________)____(___________
 */
 /*
 (S)tart Game
