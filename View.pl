@@ -167,10 +167,7 @@ display_AI_move(Move, GameState) :-
     write('I will '),
     get_move_Str(Move, Length, MoveStr),
     write(MoveStr),
-    (
-        (X1 = 0, D1 = 0)
-        ; write(' turtle '), write(Block)
-    ),
+    if_then((\+((X1 = 0, D1 = 0))), (write(' turtle '), write(Block))),
     nl, !.
 
 /*  Helper to sort,
@@ -283,10 +280,7 @@ getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, Slice, GameImg) :-
     computeGameImg(R, Length, Depth, CurrentPlayer, View, (_, _, _, TempGameImg1)),
     adjust_view(TempGameImg1, View, TempGameImg2),
     remove_empty_or_spaces(TempGameImg2, TempGameImg3),
-    (
-        (CurrentPlayer = 2, (Slice > 0, Slice =< Length)) -> (NewSlice is (Length - Slice + 1))
-        ; NewSlice = Slice
-    ),
+    if_then_else((CurrentPlayer = 2, (Slice > 0, Slice =< Length)), (NewSlice is (Length - Slice + 1)), NewSlice = Slice),
     set_game_img_coords(TempGameImg3, Length, Depth, View, NewSlice, GameImg).
 
 % adjust_view(GameImg, View, UpdatedGameImg)

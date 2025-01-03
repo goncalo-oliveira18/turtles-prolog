@@ -30,7 +30,13 @@ game_over((_, _, _, _, _, _, _, _, _, PlayerTwoScore, _, _, _), 2):- PlayerTwoSc
 
 %display_game(+GameState)
 display_game((Game, _,Length,Depth, _,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
-    (Slice > Length ; Slice < 1),
+    Slice > Length,
+    getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
+    drawImage(GameImg),
+    drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
+
+display_game((Game, _,Length,Depth, _,CurrentPlayer,PlayerOneAvailablePieces,PlayerTwoAvailablePieces,PlayerOneScore,PlayerTwoScore,View,Slice,_)):- 
+    Slice < 1,
     getGameImg(Game, Length, _, Depth, CurrentPlayer, View, 0, GameImg),
     drawImage(GameImg),
     drawGameState(CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore).
@@ -1060,9 +1066,10 @@ read_valid_option_first_char(ValidOptions, Prompt, SelectedOption) :-
     get_char(Input),
     skip_line,
     char_to_lower(Input, Option),
-    (
-        member(Option, ValidOptions) ->  nth1(SelectedOption, ValidOptions, Option), !
-        ; write('Option not valid. Please try again.'), nl, fail
+    if_then_else(
+        member(Option, ValidOptions),
+        (nth1(SelectedOption, ValidOptions, Option), !),
+        (write('Option not valid. Please try again.'), nl, fail)
     ).
 
 % Prompt the user until a valid number (1-99) is entered
@@ -1071,12 +1078,9 @@ read_valid_number(Min, Max, Prompt, SelectedNumber) :-
     repeat,
     write(Prompt),
     read_line(InputCodes),
-    (
-        (
-            catch(number_codes(Number, InputCodes), _, false),
-            valid_number(Min, Max, Number) -> SelectedNumber = Number, !
-        )
-        ; write('Number not valid. Please enter a number between '), write(Min), write(' and '), write(Max), write('.'), nl, fail
+    or(
+        (catch(number_codes(Number, InputCodes), _, false), valid_number(Min, Max, Number) -> SelectedNumber = Number, !),
+        (write('Number not valid. Please enter a number between '), write(Min), write(' and '), write(Max), write('.'), nl, fail)
     ).
 
 % Validate that the number is in the range Min to Max
@@ -1282,9 +1286,10 @@ select_view_or_move(GameState, ListOfMoves, Move) :-
     write('Select the turtle you wish to move: '),
     peek_char(Char),
     char_to_lower(Char, LowerChar),
-    (
-        LowerChar = 'v' -> change_view(GameState, ListOfMoves, Move)
-        ; select_valid_move(GameState, ListOfMoves, Move)
+    if_then_else(
+        (LowerChar = 'v'),
+        change_view(GameState, ListOfMoves, Move),
+        select_valid_move(GameState, ListOfMoves, Move)
     ).
 
 change_view((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move) :-
@@ -1295,17 +1300,40 @@ change_view((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAva
     write('4: All columns'), nl,
     write('5: Cancel'), nl,
     read_valid_number(1, 5, 'What view do you want?: ', Option),
-    (
-        Option = 5 -> nl, !, select_view_or_move((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)
-        ; Option = 3, CurrentPlayer = 1 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
-                    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
-        ; Option = 3, CurrentPlayer = 2 -> read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
-                    NewSlice is (Length - SelectedNumber + 1),
-                    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, OldGame)
-        ; Option = 4 -> NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)
-        ; Option = 1 -> NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)
-        ; NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame)
+
+    if_then_else(
+        (Option = 5),
+        (nl, !, select_view_or_move((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), ListOfMoves, Move)),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame))
     ),
+    if_then_else(
+        (Option = 3, CurrentPlayer = 1),
+        (
+            read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
+            NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, OldGame)
+        ),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame))
+    ),
+    if_then_else(
+        (Option = 3, CurrentPlayer = 2),
+        (
+            read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
+            NewSlice is (Length - SelectedNumber + 1),
+            NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, OldGame)
+        ),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame))
+    ),
+    if_then_else(
+        (Option = 4),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, OldGame)),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame))
+    ),
+    if_then_else(
+        (Option = 1),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, OldGame)),
+        (NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, OldGame))
+    ),
+    
     display_game(NewGameState), !,
     game_cycle(NewGameState).
 
@@ -1314,19 +1342,19 @@ select_valid_move(GameState, ListOfMoves, Move) :-
     repeat,
     read_valid_number(1, Turtles, '', SelectedNumber),
     int_to_char(SelectedNumber, CharNumber),
-    (
-        member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves)
-        ; write('No valid moves for this turtle.'), nl, fail
-    ),
+    
+    or(member(((_, _, _, CharNumber, _)-(_, _, _, CharNumber, _),_), ListOfMoves), (write('No valid moves for this turtle.'), nl, fail)),
+    
     include(match_block(CharNumber), ListOfMoves, BlockMoves),
     nl,
     display_moves(BlockMoves, Length, 1), !,
     length(BlockMoves, NumMoves),
     Max is (NumMoves + 1),
     read_valid_number(1, Max, 'Choose a move by entering the corresponding number: ', MoveNumber),
-    (
-        (\+ MoveNumber = Max) -> nth1(MoveNumber, BlockMoves, Move)
-        ; nl, select_view_or_move(GameState, ListOfMoves, Move)
+    if_then_else(
+        (\+ (MoveNumber = Max)),
+        nth1(MoveNumber, BlockMoves, Move),
+        (nl, select_view_or_move(GameState, ListOfMoves, Move))
     ), !.
 
 

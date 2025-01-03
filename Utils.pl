@@ -50,10 +50,7 @@ maxlist_pairs([V-X], V-X).
 % Recursive case: the maximum of a list is the maximum between the head value and the maximum value of the tail
 maxlist_pairs([V-X|Tail], Max) :-
     maxlist_pairs(Tail, TailMax-TailY),  % Find the maximum value of the tail
-    (
-        V > TailMax -> Max = V-X
-        ; Max = TailMax-TailY
-    ).
+    if_then_else(V > TailMax, Max = V-X, Max = TailMax-TailY).
 
 % Base case: the minimum of a single-element list is that element itself
 minlist_pairs([V-X], V-X).
@@ -61,7 +58,11 @@ minlist_pairs([V-X], V-X).
 % Recursive case: the minimum of a list is the minimum between the head value and the minimum value of the tail
 minlist_pairs([V-X|Tail], Min) :-
     minlist_pairs(Tail, TailMin-TailY),  % Find the minimum value of the tail
-    (
-        V < TailMin -> Min = V-X
-        ; Min = TailMin-TailY
-    ).
+    if_then_else(V < TailMin, Min = V-X, Min = TailMin-TailY).
+
+or(Arg1, _Arg2) :- Arg1, !.
+or(_Arg1, Arg2) :- Arg2.
+if_then(If, Then) :- If, Then.
+if_then(If, _Then) :- (\+(If)).
+if_then_else(If, Then, _Else) :- If, Then.
+if_then_else(If, _Then, Else) :- (\+(If)), Else.
