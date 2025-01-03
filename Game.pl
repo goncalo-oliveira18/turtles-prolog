@@ -314,7 +314,6 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 1, PlayerOneAvail
     between(1, Length, NewX), % Generates values for NewX dynamically
     NewZ is 1,
 
-    char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
     evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 1), _, LandingHeight, _, _, TargetStackPieces,0),
     NewHeight is LandingHeight + 1,
@@ -951,7 +950,6 @@ move((Game, PlayerType-NextPlayerType, Length, Depth, Turtles, 2, PlayerOneAvail
     between(1, Length, NewX), % Generates values for NewX dynamically
     NewZ is Depth,
 
-    char_to_int(Piece, PieceWeight),
     % Evaluate whether the move to the target position is valid
     evaluate_valid_move(Game, NewX, NewZ, (0, 0, 0, Piece, 2), _, LandingHeight, _, _, TargetStackPieces,0),
     NewHeight is LandingHeight + 1,
@@ -1277,9 +1275,6 @@ minimax(GameState, ListOfMoves, Depth, false, MoveWithValue) :-
         minimax(NewGameState, Moves, NewDepth, true, V-_)
     ), MovesWithValues),
     minlist_pairs(MovesWithValues, MoveWithValue).
-
-% Example initial call
-% ?- minimax(OriginGameState, Depth, true, Value).
 
 select_view_or_move(GameState, ListOfMoves, Move) :-
     write('(V) to change the game view'), nl,

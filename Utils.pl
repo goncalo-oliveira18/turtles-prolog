@@ -1,10 +1,24 @@
 char_to_int(Char, Int) :-
+    nonvar(Char),
     atom_chars(Char, Codes),
-    number_chars(Int, Codes).
+    number_chars(Int, Codes), !.
 
 int_to_char(Int, Char) :-
+    nonvar(Int),
     number_chars(Int, Codes),
-    atom_chars(Char, Codes).
+    atom_chars(Char, Codes), !.
+/*
+char_to_int(Char, Int) :-
+    trace,
+    char_code(Char, Code),
+    char_code('0', ZeroCode),
+    Int is Code - ZeroCode,notrace.
+
+int_to_char(Int, Char) :-
+    trace,
+    char_code('0', ZeroCode),
+    Code is Int + ZeroCode,
+    char_code(Char, Code),notrace.*/
 
 max(X, Y, X) :- X >= Y.
 max(X, Y, Y) :- X < Y.

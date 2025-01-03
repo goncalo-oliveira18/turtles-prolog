@@ -163,7 +163,7 @@ drawUnhatchedTurtles([H|T], _) :-
 
 display_AI_move(Move, GameState) :-
     Move = ((X1, _, D1, Block, _)-(_, _, _, _, _),_),
-    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _),
+    GameState = (_, _, Length, _, _, _, _, _, _, _, _, _, _),
     write('I will '),
     get_move_Str(Move, Length, MoveStr),
     write(MoveStr),
