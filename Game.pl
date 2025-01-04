@@ -18,7 +18,7 @@ initial_pieces(N, Pieces, Result) :-
     atom_chars(NStr, NCodes),
     initial_pieces(DecN, [NStr|Pieces], Result).
 
-%GameConfig = (GameType, Length, Depth)
+%GameConfig = (GameType, Length, Depth, Turtles, WaitAI)
 %GameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)
 %View = 'right' or 'left'
 initial_state((GameType,Length,Depth,Turtles,WaitAI), GameState) :-

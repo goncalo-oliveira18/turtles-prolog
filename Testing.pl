@@ -3,66 +3,57 @@
 :- ensure_loaded('./game.pl').
 
 %Initial State 0
-initial_state_0((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
+initial_state_0((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
-                                             GameState = ([], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+                                             GameState = ([], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 1
-initial_state_1((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
+initial_state_1((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
                                              initial_pieces(PlayerTwoAvailablePieces),
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, WaitAI, []).  
 %Initial State 2
-initial_state_2((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
+initial_state_2((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
-                                             initial_pieces(PlayerTwoAvailablePieces),
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+                                             initial_pieces(PlayerTwoAvailablePieces),                                             
+                                             GameState = ([(1,2,4,'4',1),(1,4,4,'2',2),(2,1,2,'7',1),(1,1,1,'2',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 3
-initial_state_3((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
+initial_state_3((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
                                              initial_pieces(PlayerOneAvailablePieces),
-                                             initial_pieces(PlayerTwoAvailablePieces),
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, []).  
+                                             initial_pieces(PlayerTwoAvailablePieces),                                             
+                                             GameState = ([(1,2,4,'4',1),(2,1,2,'3',2),(1,4,4,'2',2),(2,3,4,'1',2),(2,2,4,'5',2),(2,1,4,'7',1),(2,1,3,'8',1),(2,2,3,'4',1),(2,3,3,'1',1),(1,1,3,'5',2),(1,3,4,'3',1), (1,1,4,'6',1), (1,2,3,'4',2)], GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 4
-initial_state_4((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 2,
-                                             %GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], Length, Depth, Turtles, CurrentPlayer, ['1','2','3','4','5'], ['1','5'], 0, 0, []).  
-                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], GameType, Length, Depth, Turtles, CurrentPlayer, [], [], 0, 0, 'right', 0, []).  
+initial_state_4((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 2,
+                                             GameState = ([(2,1,4,'2',2), (1,1,4,'4',2), (1,2,4,'3',2)], GameType, Length, Depth, Turtles, CurrentPlayer, [], [], 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 5
-initial_state_5((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',2),(2,2,2,'3',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, []).  
+initial_state_5((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,                                             
+                                             GameState = ([(1,2,4,'4',2),(2,2,2,'3',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, WaitAI, []).  
 %Initial State 6
-initial_state_6((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(1,2,4,'4',2),(2,3,2,'1',2),(2,2,2,'2',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, []).  
+initial_state_6((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,                                             
+                                             GameState = ([(1,2,4,'4',2),(2,3,2,'1',2),(2,2,2,'2',2),(2,1,2,'4',2),(1,4,4,'1',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'4',1),(2,1,3,'8',1),(2,2,3,'2',1),(2,3,3,'1',1),(1,3,4,'3',1), (1,1,4,'9',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['5','6','7'], ['5','6','7','8'], 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 7
-initial_state_7((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 2,
-                                             GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)],GameType,  Length, Depth, Turtles, CurrentPlayer, [], ['1'], 0, 0, 'right', 0, []).  
+initial_state_7((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 2,
+                                             GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)],GameType,  Length, Depth, Turtles, CurrentPlayer, [], ['1'], 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 8
-initial_state_8((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(2,2,2,'2',2),(2,1,2,'6',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'6',1),(2,1,3,'8',2),(2,2,3,'4',1),(2,3,3,'1',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['2','5','7', '8','9'], ['4','5','7','9'], 0, 0, 'right', 0, []).  
+initial_state_8((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,                                             
+                                             GameState = ([(2,2,2,'2',2),(2,1,2,'6',2),(2,3,4,'1',2),(2,2,4,'2',2),(2,1,4,'6',1),(2,1,3,'8',2),(2,2,3,'4',1),(2,3,3,'1',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['2','5','7', '8','9'], ['4','5','7','9'], 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 9
-initial_state_9((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(2,3,1,'1',1),(2,2,1,'2',2),(2,1,1,'5',2),(2,3,3,'2',1),(2,2,3,'3',2),(2,1,3,'9',1),(2,1,2,'8',2)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','5','6','7', '8'], ['1','4','6','7','9'], 0, 0, 'right', 0, []).  
+initial_state_9((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,                                             
+                                             GameState = ([(2,3,1,'1',1),(2,2,1,'2',2),(2,1,1,'5',2),(2,3,3,'2',1),(2,2,3,'3',2),(2,1,3,'9',1),(2,1,2,'8',2)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','5','6','7', '8'], ['1','4','6','7','9'], 0, 0, 'right', 0, WaitAI, []).  
 %Initial State 10
-initial_state_10((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             %GameState = ([(1,3,4,'2',1),(1,2,4,'3',2),(1,1,4,'4',1),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, 0, 0, []).
-                                             GameState = ([(2,3,1,'1',1),(2,2,1,'2',2),(2,1,1,'5',2),(2,3,3,'2',1),(2,2,3,'3',2),(2,1,3,'9',1),(2,1,2,'8',2),(2,2,2,'5',1),(2,3,2,'1',2)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','6','7', '8'], ['4','6','7','9'], 0, 0, 'right', 0, []).  
+initial_state_10((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,                                             
+                                             GameState = ([(2,3,1,'1',1),(2,2,1,'2',2),(2,1,1,'5',2),(2,3,3,'2',1),(2,2,3,'3',2),(2,1,3,'9',1),(2,1,2,'8',2),(2,2,2,'5',1),(2,3,2,'1',2)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','6','7', '8'], ['4','6','7','9'], 0, 0, 'right', 0, WaitAI, []).  
 
 %Initial State 11
-initial_state_11((GameType,Length,Depth, Turtles), GameState):- CurrentPlayer = 1,
-                                             GameState = ([(1,1,1,'5',1),(1,2,1,'4',1),(1,3,1,'3',1),(1,4,1,'2',1),(1,5,1,'1',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','6','7', '8'], ['4','6','7','9'], 0, 0, 'right', 0, []).  
+initial_state_11((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
+                                             GameState = ([(1,1,1,'5',1),(1,2,1,'4',1),(1,3,1,'3',1),(1,4,1,'2',1),(1,5,1,'1',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','6','7', '8'], ['4','6','7','9'], 0, 0, 'right', 0, WaitAI, []).  
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
@@ -79,9 +70,9 @@ print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingH
     nl.
 
 test_evaluate_valid_move :-
-    GameConfig = ('H'-'H', 2, 4),
-    initial_state_3(GameConfig, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
-    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+    GameConfig = ('H'-'H', 2, 4, 5, false),
+    initial_state_3(GameConfig, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
+    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
     MovingTurtle = (2, 1, 1, '7', 1), % Define the turtle being moved
     TargetX = 2, % Define the target X position
     TargetZ = 2, % Define the target Z position
@@ -113,7 +104,7 @@ nl,
 % Tests the valid_moves predicate and prints all valid moves.
 test_valid_moves :-
     % Initialize game configuration
-    GameConfig = ('H'-'H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4, 5, false),
     initial_state_8(GameConfig, GameState),
     display_game(GameState),
     % Find all possible moves for the current player
@@ -126,7 +117,7 @@ test_valid_moves :-
 % Displays the new game state in a user-friendly way, including the last moves made.
 % Parameters:
 % - GameState: The resulting game state after a move.
-print_move((Game, _, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _, _, OldGame)) :-
+print_move((Game, _, Length, Depth, _, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _, _, _, OldGame)) :-
     format("Game State After Move:~n", []),
     format("Board: ~w~n", [Game]),
     format("Board Dimensions - Length: ~w, Depth: ~w~n", [Length, Depth]),
@@ -141,12 +132,12 @@ print_move((Game, _, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePi
 % Tests the move predicate by attempting specific moves and displaying the result.
 test_move :-
     % Initialize game configuration
-    GameConfig = ('H'-'H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4, 5, false),
     initial_state_11(GameConfig, 
-        (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+        (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
 
     % Display the initial game state
-    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
 
     % Define a specific move (from outside the board to a valid position)
     % Move = ((1, 1, 1, '2', CurrentPlayer)-(2, 1, 1, '2', CurrentPlayer), 'direct'),
@@ -181,7 +172,7 @@ test_move :-
     Move = ((1,5,1,'1', 1)-(2,1,1,'1',1), 'direct'),
 
     % Attempt the move
-    (move((Game,GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame), 
+    (move((Game,GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), 
           Move, NewGameState) ->
         % Print success message and display the new game state
         format("Move was successful: ~w~n", [Move]),
@@ -198,13 +189,13 @@ test_move :-
 % Tests a sequence of moves on a local list variable and updates the game state accordingly.
 test_moves :-
     % Initialize game configuration
-    GameConfig = ('H'-'H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4, 5, false),
     initial_state_8(GameConfig, 
-        (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+        (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
 
     % Display the initial game state
     format("Initial Game State:~n", []),
-    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)),
+    display_game((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)),
 
     % Define the sequence of moves
     %Initial State 7
@@ -220,7 +211,7 @@ test_moves :-
     ],
 
     % Process the sequence of moves
-    apply_moves(Moves, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, OldGame)).
+    apply_moves(Moves, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame)).
 
 % apply_moves/2
 % Applies a sequence of moves to the game state.
@@ -254,7 +245,7 @@ apply_moves([Move | RestMoves], GameState) :-
 % Tests the choose_move predicate by simulating a game state and prompting user input.
 test_choose_move :-
     % Initialize game configuration
-    GameConfig = ('H'-'H', 2, 4),
+    GameConfig = ('H'-'H', 2, 4, 5, false),
     initial_state_8(GameConfig, GameState),
     display_game(GameState),
     % Find and print all valid moves
@@ -266,21 +257,21 @@ test_choose_move :-
 
 
 % Test cases
-run_tests :-
+run_player_tests :-
     % Test 1: Human player
-    GameConfig1 = ('H'-'H', 2, 4),
+    GameConfig1 = ('H'-'H', 2, 4, 5, false),
     initial_state(GameConfig1, GameState1),
     (is_human(GameState1) -> write('Test 1: Human player: true'), nl; write('Test 1: Human player: false'), nl),
     (level(GameState1, Level1) -> write('Test 1: AI level: '), write(Level1), nl; write('Test 1: AI level: none'), nl),
 
     % Test 2: AI level 1
-    GameConfig2 = ('AI1'-'H', 2, 4),
+    GameConfig2 = ('AI1'-'H', 2, 4, 5, false),
     initial_state(GameConfig2, GameState2),
     (is_human(GameState2) -> write('Test 2: Human player: true'), nl; write('Test 2: Human player: false'), nl),
     (level(GameState2, Level2) -> write('Test 2: AI level: '), write(Level2), nl; write('Test 2: AI level: none'), nl),
 
     % Test 3: AI level 2
-    GameConfig3 = ('AI2'-'H', 2, 4),
+    GameConfig3 = ('AI2'-'H', 2, 4, 5, false),
     initial_state(GameConfig3, GameState3),
     (is_human(GameState3) -> write('Test 3: Human player: true'), nl; write('Test 3: Human player: false'), nl),
     (level(GameState3, Level3) -> write('Test 3: AI level: '), write(Level3), nl; write('Test 3: AI level: none'), nl).
