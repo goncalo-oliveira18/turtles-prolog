@@ -1225,7 +1225,7 @@ change_view(GameState, ListOfMoves, Move) :-
     get_new_gamestate_view(Option, GameState, NewGameState),
 
     display_game(NewGameState), !,
-    game_cycle(NewGameState).
+    select_view_or_move(NewGameState, ListOfMoves, Move).
 
 % Gets the NewGameState for the respective view option
 get_new_gamestate_view(1, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
@@ -1236,18 +1236,17 @@ get_new_gamestate_view(2, (Game, GameType, Length, Depth, Turtles, CurrentPlayer
 
 get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
     read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
-    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, WaitAI, OldGame).
+    NewGameState = (Game, GameType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, WaitAI, OldGame).
 
 get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
     read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
     NewSlice is (Length - SelectedNumber + 1),
-    NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, WaitAI, OldGame).
+    NewGameState = (Game, GameType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, WaitAI, OldGame).
 
 get_new_gamestate_view(4, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
     NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, WaitAI, OldGame).
 
-get_new_gamestate_view(5, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
-    nl, !, select_view_or_move((Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), ListOfMoves, Move).
+get_new_gamestate_view(5, NewGameState, NewGameState).
 
 select_valid_move(GameState, ListOfMoves, Move) :-
     GameState = (_, _, Length, _, Turtles, _, _, _, _, _, _, _, _, _),
