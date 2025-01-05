@@ -9,19 +9,8 @@ int_to_char(Int, Char) :-
     nonvar(Int),
     number_chars(Int, Codes),
     atom_chars(Char, Codes), !.
-/*
-char_to_int(Char, Int) :-
-    trace,
-    char_code(Char, Code),
-    char_code('0', ZeroCode),
-    Int is Code - ZeroCode,notrace.
 
-int_to_char(Int, Char) :-
-    trace,
-    char_code('0', ZeroCode),
-    Code is Int + ZeroCode,
-    char_code(Char, Code),notrace.*/
-
+% max(Value1, Value2, maximum of the two values)
 max(X, Y, X) :- X >= Y.
 max(X, Y, Y) :- X < Y.
 
@@ -62,9 +51,14 @@ minlist_pairs([V-X|Tail], Min) :-
     minlist_pairs(Tail, TailMin-TailY),  % Find the minimum value of the tail
     if_then_else(V < TailMin, Min = V-X, Min = TailMin-TailY).
 
+% or predicate, true if any of the arguments is true
 or(Arg1, _Arg2) :- Arg1, !.
 or(_Arg1, Arg2) :- Arg2.
+
+% if then predicate, if first argument is true, do the second argument
 if_then(If, Then) :- If, Then.
 if_then(If, _Then) :- (\+(If)).
+
+% if then else predicate, if first argument is true, do the second argument, else do the third argument
 if_then_else(If, Then, _Else) :- If, Then.
 if_then_else(If, _Then, Else) :- (\+(If)), Else.
