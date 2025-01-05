@@ -238,7 +238,7 @@ computeGameImg([(X1, Y1, D1, B1) | Tail], Length, Depth, 2, 'left', (XR, YR, DR,
 % Game = [Turtle, Turtle, ...]
 % Turtle = (X, Y, D, N, T)  | Y = Height, D = Depth, N = turtle number in character form Ex.: N = '2', T = team 1 (white) or 2 (black)
 % Coordinates start at 1,1,1
-getGameImg(Game, Length, Height, Depth, CurrentPlayer, View, Slice, GameImg) :-
+getGameImg(Game, Length, _, Depth, CurrentPlayer, View, Slice, GameImg) :-
     maplist(getBlock, Game, Blocks),
     completeGameBlocks(Blocks, Depth, Length, CompletedBlocks),
     quickSortGame(CompletedBlocks, CurrentPlayer, View, Sorted),   % view = 'right' or 'left'
@@ -539,7 +539,7 @@ getRulesImg(85, ['- The first player to score any three of their turtles wins.'|
 getRulesImg(86, [''|Img]) :- getRulesImg(87, Img).
 getRulesImg(87, ['FOR RULES AND QUESTIONS:'|Img]) :- getRulesImg(88, Img).
 getRulesImg(88, ['Visit https://turtlesgame.xyz/'|Img]) :- getRulesImg(89, Img).
-getRulesImg(89, [''|Img]).
+getRulesImg(89, ['']).
 
 % getPlayerMenuImg(Player, Img)
 % Gets the player menu image with the player number on it.
