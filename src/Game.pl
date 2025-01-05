@@ -208,7 +208,7 @@ game_cycle(GameState):-
     display_game(NewGameState), !,
     game_cycle(NewGameState).
 
-game_cycle(GameState):-
+game_cycle(_GameState):-
     write('No more moves available: DRAW'), nl.
 
 % choose_move/3
@@ -257,7 +257,7 @@ choose_move(GameState, 3, BestMove) :-
     % Get all valid moves
     valid_moves(GameState, ListOfMoves),
     (\+ ListOfMoves = []),
-    minimax(GameState, ListOfMoves, 3, true, Value-BestMove),
+    minimax(GameState, ListOfMoves, 3, true, _Value-BestMove),
     display_AI_move(BestMove, GameState).
 
 % Handles and displays the in game menu
@@ -289,22 +289,22 @@ change_view(GameState, ListOfMoves, Move) :-
     select_view_or_move(NewGameState, ListOfMoves, Move).
 
 % Gets the NewGameState for the respective view option
-get_new_gamestate_view(1, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
+get_new_gamestate_view(1, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _View, Slice, WaitAI, OldGame), NewGameState) :-
     NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'right', Slice, WaitAI, OldGame).
 
-get_new_gamestate_view(2, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
+get_new_gamestate_view(2, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, _View, Slice, WaitAI, OldGame), NewGameState) :-
     NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, 'left', Slice, WaitAI, OldGame).
 
-get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
+get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _Slice, WaitAI, OldGame), NewGameState) :-
     read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
     NewGameState = (Game, GameType, Length, Depth, Turtles, 1, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, SelectedNumber, WaitAI, OldGame).
 
-get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
+get_new_gamestate_view(3, (Game, GameType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _Slice, WaitAI, OldGame), NewGameState) :-
     read_valid_number(1, Length, 'Choose the column to view: ', SelectedNumber),
     NewSlice is (Length - SelectedNumber + 1),
     NewGameState = (Game, GameType, Length, Depth, Turtles, 2, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, NewSlice, WaitAI, OldGame).
 
-get_new_gamestate_view(4, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, Slice, WaitAI, OldGame), NewGameState) :-
+get_new_gamestate_view(4, (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, _Slice, WaitAI, OldGame), NewGameState) :-
     NewGameState = (Game, GameType, Length, Depth, Turtles, CurrentPlayer, PlayerOneAvailablePieces, PlayerTwoAvailablePieces, PlayerOneScore, PlayerTwoScore, View, 0, WaitAI, OldGame).
 
 get_new_gamestate_view(5, NewGameState, NewGameState).
