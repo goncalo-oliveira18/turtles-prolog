@@ -29,51 +29,7 @@
 
 ### Linux and Windows Environment
 
-1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/) or these if you are a student of FEUP:
-    ```txt
-    To download SICStus Prolog release 4.9, please visit the following URL:
-
-        http://sicstus.sics.se/sicstus/products4/
-
-    SICStus Prolog is distributed as a self-extracting executable (Windows) resp. a gzipped tar-file (UNIX).  
-
-
-    Your license information for download 'darwin' is as follows:
-
-    Site name:          student.fe.up.pt
-    License code:       6edg-asxr-nobo-bgb5-fz66
-    Expiration date:    permanent
-
-    This information is entered either during installation or by modifying your license information after installation.  This is done by typing the following at a command prompt:
-
-    > splm -i student.fe.up.pt
-    > splm -a sicstus4.9_darwin permanent 6edg-asxr-nobo-bgb5-fz66
-
-
-    Your license information for download 'linux' is as follows:
-
-    Site name:          student.fe.up.pt
-    License code:       4fa3-asxr-nobo-c5bd-t6k2
-    Expiration date:    permanent
-
-    This information is entered either during installation or by modifying your license information after installation.  This is done by typing the following at a command prompt:
-
-    > splm -i student.fe.up.pt
-    > splm -a sicstus4.9_linux permanent 4fa3-asxr-nobo-c5bd-t6k2
-
-
-    Your license information for download 'win32' is as follows:
-
-    Site name:          student.fe.up.pt
-    License code:       a5dg-asxr-nobo-b33p-ue2q
-    Expiration date:    permanent
-
-    This information is entered either during installation or by modifying your license information after installation.  This is done from the 'Settings' menu item in the SICStus application (spwin.exe).
-
-
-    By ordering, you confirm that you have read and agreed to the terms of the SICStus Prolog 4 license agreement applicable for your license; see:
-        http://sicstus.sics.se/license4-academic.html#EXHD
-    ```
+1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/) or [these](https://moodle2425.up.pt/mod/page/view.php?id=34886) if you are a student of FEUP.
 2. Download and unzip the game files.
 3. Open SICStus Prolog and load the game:
    ```prolog
