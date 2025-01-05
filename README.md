@@ -1,17 +1,8 @@
-## Identification of the Topic and Group
+# Turtles
 
-### Topic
+## Group Turtles\_7
 
-- **Game Title**: Turtles
-
-### Group
-
-- **Group Designation**: Turtles\_7
-- **Members**:
-  - Bruno António Braga de Aguiar, up202205619
-  - Pedro Gonçalo Mendes Alves de Oliveira, up202208345
-
-### Contribution
+## Contribution
 
 | Member Name | Student Number | Contribution (%) | Tasks Performed          |
 | ----------- | -------------- | ---------------- | ------------------------ |
