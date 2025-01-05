@@ -187,13 +187,13 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 - **Menu System**: The game features different menus tailored for specific purposes:
 
   - **Start Menu**: Allows players to start the game, read the rules, or quit.
-[Start Menu](/StartMenu_img.png)
+![Start Menu](/StartMenu_img.png)
   - **Player Select Menu**: Enables the selection of player types (Human or AI) and the AI difficulty level.
-[Start Menu](/PlayerMenu_img.png)
+![Start Menu](/PlayerMenu_img.png)
   - **Game Configuration Menu**: Provides options to adjust game settings, such as board size, the number of starting turtles, and whether to wait on AI moves. It also displays the selected player types using distinct images for each type.
-[Start Menu](/ConfigMenu_img.png)
+![Start Menu](/ConfigMenu_img.png)
   - **In-Game Menu**: Displays the board at each turn and allows players to change the view or select and move a turtle.
-[Start Menu](/Game_img.png)
+![Start Menu](/Game_img.png)
 
 - **Input Validation**:
 
