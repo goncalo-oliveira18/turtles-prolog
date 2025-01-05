@@ -159,7 +159,7 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 
 ## Bibliography
 
-- Offitial game website: https://turtlesgame.xyz/
+- Official game website: https://turtlesgame.xyz/
 - SWI prolog documentation and examples: https://www.swi-prolog.org/
 - SICStus Prolog User’s Manual: https://sicstus.sics.se/sicstus/docs/4.1.1/pdf/sicstus.pdf
 - ChatGPT, specifically for consistent code comments.
