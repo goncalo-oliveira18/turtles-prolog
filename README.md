@@ -145,7 +145,9 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 
 ## Conclusions
 
-- **Summary**: 
+- **Summary**:
+   The challenging opportunity of developing the Turtles board game in Prolog allowed us to understand how logic programming can be used to implement a strategy game. In fact, it enabled us to develop a robust game model and logic, with its states and mechanics, that supports not only AI players of different skill ranks but also fully customizable game configurations. This project demonstrates how we can take advantage of Prolog's power and flexibility to handle complex logical rules and state transitions.
+
 - **Limitations**:
   - Due to the size of the terminal, large boards may be cut off lengthwise, resulting in unusual board displays. This issue cannot be resolved because Prolog does not have access to terminal size information.
   - In the original game, there is a rule stating that if any board configuration is repeated three times, the game ends in a draw. However, this feature was not implemented for several reasons. Implementing it would require storing the board after each turn, leading to a significant increase in data storage requirements. Furthermore, each turn would necessitate checking all prior game states to determine if the current board configuration had already occurred, resulting in considerable inefficiency. Since this scenario rarely occurs, the potential performance drawbacks outweighed the benefits, and the rule was omitted.
