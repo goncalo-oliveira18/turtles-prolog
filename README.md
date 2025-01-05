@@ -36,10 +36,6 @@
 - **Brief Description**: Turtles is a strategic two-player game with a playtime of 15 minutes. Each player controls a team of turtles (by default, 5 per player) with unique attributes: strength, size, and weight. The game revolves around movement, stacking, and pushing mechanics to outmaneuver the opponent.
 - **Rules**: Players alternate turns, starting with White, to move their turtles. The goal is to score three turtles by moving them off the far end of the opponent's board. Moves can involve hatching turtles from the nest, advancing on the board, or scoring. Interaction includes pushing and stacking turtles, determined by their attributes. The first player to score three turtles wins. The full rules of the game are accessible through the main menu of the game or [here](https://turtlesgame.xyz/webfull.png).
 
-### References
-
-- [Official Game Website](https://turtlesgame.xyz/)
-
 ---
 
 ## Considerations for Game Extensions
