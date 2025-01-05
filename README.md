@@ -6,8 +6,8 @@
 
 | Member Name | Student Number | Contribution (%) | Tasks Performed          |
 | ----------- | -------------- | ---------------- | ------------------------ |
-| Bruno      | 202205619       | 50     | [Brief Task Description] |
-| Pedro      | 202208345       | 50     | [Brief Task Description] |
+| Bruno      | 202205619       | 50     | Game Logic, AI, Testing, UI |
+| Pedro      | 202208345       | 50     | Game Logic, AI, Testing, Movements |
 
 
 ---
