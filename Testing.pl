@@ -55,6 +55,19 @@ initial_state_10((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentP
 initial_state_11((GameType,Length,Depth, Turtles, WaitAI), GameState):- CurrentPlayer = 1,
                                              GameState = ([(1,1,1,'5',1),(1,2,1,'4',1),(1,3,1,'3',1),(1,4,1,'2',1),(1,5,1,'1',1)], GameType, Length, Depth, Turtles, CurrentPlayer, ['3','4','6','7', '8'], ['4','6','7','9'], 0, 0, 'right', 0, WaitAI, []).  
 
+example :- 
+    GameState = ([], 'H'-'H', 2, 5, 5, 1, ['1','2','3','4','5'], ['1','2','3','4','5'], 0, 0, 'right', 0, true, []),
+    display_game(GameState), !,
+    game_cycle(GameState).
+example1 :- 
+    GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 2, 1, 'left', 0, true, [(1,1,1,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)]),
+    display_game(GameState), !,
+    game_cycle(GameState).
+example2 :-
+    GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)]),
+    display_game(GameState), !,
+    game_cycle(GameState).
+
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
 print_evaluate_valid_move(MovingTurtle, TargetX, TargetZ, TargetWeight, LandingHeight, StackWeightAbove, StackPiecesAbove, TargetStackPieces, FoundTurtle) :-

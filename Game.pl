@@ -5,11 +5,6 @@
 :- ensure_loaded('./ai.pl').
 :- use_module(library(random)).
 
-example :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 1,_,_,_,_, 'right', 0, _)).
-example1 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 1,_,_,_,_, 'left', 0, _)).
-example2 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 2,_,_,_,_, 'right', 0, _)).
-example3 :- display_game(([(1,1,4,'4',1),(1,2,4,'3',2),(2,1,2,'1',1),(1,1,1,'2',1),(1,1,3,'5',2)], 'H'-'AI2', 2, 5, 5, 2,_,_,_,_, 'left', 0, _)).
-
 initial_pieces(N, Pieces) :- initial_pieces(N, [], Pieces).
 initial_pieces(0, Result, Result).
 initial_pieces(N, Pieces, Result) :-
