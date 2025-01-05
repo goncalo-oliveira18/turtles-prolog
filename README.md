@@ -216,10 +216,9 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 
 ## Bibliography
 
-List all resources used. For ChatGPT or other tools, include the queries made.
-
-- [Book/Article Title], Author, Year.
-- [Website/URL]
+- Offitial game website: https://turtlesgame.xyz/
+- SWI prolog documentation and examples: https://www.swi-prolog.org/
+- SICStus Prolog User’s Manual: https://sicstus.sics.se/sicstus/docs/4.1.1/pdf/sicstus.pdf
 - ChatGPT queries:
   - "..."
   - "..."
