@@ -110,6 +110,7 @@ play :-
     read_valid_option_first_char(['p','h','q'], 'What do you want to do?: ', Option),
     player_menu_1(Option), !.
 
+% Handles and displays the player menu selection for player 1
 player_menu_1(3) :- !.
 player_menu_1(2) :-
     getRulesImg(Img),
@@ -123,6 +124,7 @@ player_menu_1(1) :-
     read_valid_option_first_char(['h','c'], 'Choose player 1: ', Option),
     player_menu_2(Option), !.
 
+% Handles and displays the player menu selection for player 2
 player_menu_2(2) :- 
     read_valid_option_first_char(['1','2','3'], 'Choose player 1 dificulty level (1 - 3): ', Option),
     Player1 is (Option + 2),
@@ -134,6 +136,7 @@ player_menu_2(Player1) :-
     read_valid_option_first_char(['h','c'], 'Choose player 2: ', Option),
     board_menu(Player1, Option, (2-4), 5, true), !.
 
+% Handles and displays the game configuration menu selection
 board_menu(Player1, 2, Size, Turtles, WaitAI) :-
     read_valid_option_first_char(['1','2','3'], 'Choose player 2 dificulty level (1 - 3): ', Option),
     Player2 is (Option + 2),
@@ -150,6 +153,7 @@ board_menu(Player1, Player2, Size, Turtles, WaitAI) :-
     read_valid_option_first_char(Options, 'What do you want to do?: ', Option), !,
     start_game(Player1, Player2, Size, Turtles, WaitAI, Option).
 
+% Requests and changes the board size
 set_board_size(Player1, Player2, (Length-Depth), Turtles, WaitAI) :-
     number_chars(Length, LengthCodes),
     atom_chars(LengthStr, LengthCodes),
@@ -163,6 +167,7 @@ set_board_size(Player1, Player2, (Length-Depth), Turtles, WaitAI) :-
     read_valid_number(1, 99, DepthPrompt, NewDepth), !,
     board_menu(Player1, Player2, (NewLength-NewDepth), Turtles, WaitAI).
 
+% Requests and changes the starting number of turtles
 set_turtles_number(Player1, Player2, Size, Turtles, WaitAI) :-
     number_chars(Turtles, TurtlesCodes),
     atom_chars(TurtlesStr, TurtlesCodes),
@@ -171,6 +176,7 @@ set_turtles_number(Player1, Player2, Size, Turtles, WaitAI) :-
     read_valid_number(3, 99, TurtlesPrompt, NewTurtles), !,
     board_menu(Player1, Player2, Size, NewTurtles, WaitAI).
 
+% Handles initializing the game or changing state of the game configuration menu
 start_game(Player1, Player2, Size, Turtles, true, 4) :- board_menu(Player1, Player2, Size, Turtles, false).
 start_game(Player1, Player2, Size, Turtles, false, 4) :- board_menu(Player1, Player2, Size, Turtles, true).
 start_game(Player1, Player2, Size, Turtles, WaitAI, 3) :- set_turtles_number(Player1, Player2, Size, Turtles, WaitAI).
@@ -190,6 +196,7 @@ get_player_type_string(3, 'AI1').
 get_player_type_string(4, 'AI2').
 get_player_type_string(5, 'AI3').
 
+% Main game cycle
 game_cycle(GameState):-
     game_over(GameState, Winner), !,
     write('Winner: '), write(Winner), nl.
@@ -253,9 +260,7 @@ choose_move(GameState, 3, BestMove) :-
     minimax(GameState, ListOfMoves, 3, true, Value-BestMove),
     display_AI_move(BestMove, GameState).
 
-
-
-
+% Handles and displays the in game menu
 select_view_or_move(GameState, ListOfMoves, Move) :-
     write('(V) to change the game view'), nl,
     write('or'), nl,
@@ -268,6 +273,7 @@ select_view_or_move(GameState, ListOfMoves, Move) :-
         select_valid_move(GameState, ListOfMoves, Move)
     ).
 
+% Handles and displays the view change menu
 change_view(GameState, ListOfMoves, Move) :-
     skip_line,
     write('1: Right'), nl,
@@ -303,6 +309,7 @@ get_new_gamestate_view(4, (Game, GameType, Length, Depth, Turtles, CurrentPlayer
 
 get_new_gamestate_view(5, NewGameState, NewGameState).
 
+% Handles and displays the select move menu
 select_valid_move(GameState, ListOfMoves, Move) :-
     GameState = (_, _, Length, _, Turtles, _, _, _, _, _, _, _, _, _),
     repeat,
@@ -323,7 +330,7 @@ select_valid_move(GameState, ListOfMoves, Move) :-
         (nl, select_view_or_move(GameState, ListOfMoves, Move))
     ), !.
 
-
+% Auxiliary to filter moves based on Block
 match_block(Block, ((_, _, _, Block, _)-(_, _, _, Block, _),_)).
 
 % get_move_Str/2
@@ -366,6 +373,7 @@ display_moves([Move | Rest], Length, Index) :-
     NextIndex is Index + 1,
     display_moves(Rest, Length, NextIndex).
 
+% To get the number level of the given player
 level((_, 'H'-_, _, _, _, _, _, _, _, _, _, _, _, _), 0).
 level((_, 'AI1'-_, _, _, _, _, _, _, _, _, _, _, _, _), 1).
 level((_, 'AI2'-_, _, _, _, _, _, _, _, _, _, _, _, _), 2).
