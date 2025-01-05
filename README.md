@@ -42,8 +42,6 @@
 
 - **Variable-Sized Boards**: The game now includes functionality to change the board size.
 - **Variable Number of Turtles**: The game now includes functionality to change the number of starting turtles.
-  - Simplified rules for novice players: [Details]
-  - Additional rules for expert players: [Details]
 - **Different Views**: Due to the 3D like nature of our game, to address visibility challenges with larger boards, several viewing options have been implemented: right view, left view, and individual column slices. These views ensure players can effectively monitor gameplay even with expanded board configurations.
 
 ---
