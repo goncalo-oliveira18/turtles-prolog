@@ -624,7 +624,8 @@ getWinnerImg(15, 'AI', ['    ||| \\          |||,\'______|'|Img]) :- getWinnerIm
 getWinnerImg(16, 'AI', ['    ||| /          /|| I==||'|Img]) :- getWinnerImg(17, 'AI', Img).
 getWinnerImg(17, 'AI', ['    ||| \\       __/_||  __||__'|Img]) :- getWinnerImg(18, 'AI', Img).
 getWinnerImg(18, 'AI', ['-----||-/------`-._/||-o--o---o---'|Img]) :- getWinnerImg(19, 'AI', Img).
-getWinnerImg(19, 'AI', ['  ~~~~~\'']).
+getWinnerImg(19, 'AI', ['  ~~~~~\''|Img]) :- getWinnerImg(20, 'AI', Img).
+getWinnerImg(20, 'AI', ['      You were burned by AI']).
 
 getWinnerImg(1, 'H', ['                                  .\'\'.'|Img]) :- getWinnerImg(2, 'H', Img).
 getWinnerImg(2, 'H', ['       .\'\'.      .        *\'\'*    :_\\/_:     .'|Img]) :- getWinnerImg(3, 'H', Img).
@@ -890,6 +891,7 @@ ____(______(____)______________________________________)____(___________
     ||| \       __/_||  __||__
 -----||-/------`-._/||-o--o---o---
   ~~~~~'
+      You were burned by AI
 */
 /*
                                   .''.
