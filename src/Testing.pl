@@ -67,6 +67,14 @@ example2 :-
     GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)]),
     display_game(GameState), !,
     game_cycle(GameState).
+example3 :-
+    GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'H'-'AI1', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)]),
+    display_game(GameState), !,
+    game_cycle(GameState).
+example4 :-
+    GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'AI1'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)]),
+    display_game(GameState), !,
+    game_cycle(GameState).
 
 % print_evaluate_valid_move/9
 % Prints the variables of evaluate_valid_move in a user-friendly format, including the move being tested.
