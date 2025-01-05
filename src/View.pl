@@ -597,6 +597,71 @@ getBoardMenuImg(20, Player1, Player2, Size, Turtles, WaitAI, ['____(______(____)
 getBoardMenuImg(21, 1, 1, _, _, _, ['']).
 getBoardMenuImg(21, _, _, _, _, _, ['','']).
 
+% Gets the Winner screen Based on who was playing and who won.
+getWinnerImg('AI1', 'H', _, Img) :- getWinnerImg(1, 'AI', Img).
+getWinnerImg('AI2', 'H', _, Img) :- getWinnerImg(1, 'AI', Img).
+getWinnerImg('AI3', 'H', _, Img) :- getWinnerImg(1, 'AI', Img).
+getWinnerImg('H', 'AI1', _, Img) :- getWinnerImg(1, 'H', Img).
+getWinnerImg('H', 'AI2', _, Img) :- getWinnerImg(1, 'H', Img).
+getWinnerImg('H', 'AI3', _, Img) :- getWinnerImg(1, 'H', Img).
+getWinnerImg(_, _, Player, Img) :- getWinnerImg(1, Player, Img).
+
+getWinnerImg(1, 'AI', ['                                     )'|Img]) :- getWinnerImg(2, 'AI', Img).
+getWinnerImg(2, 'AI', ['                            )      ((     ('|Img]) :- getWinnerImg(3, 'AI', Img).
+getWinnerImg(3, 'AI', ['                           (        ))     )'|Img]) :- getWinnerImg(4, 'AI', Img).
+getWinnerImg(4, 'AI', ['                    )       )      //     ('|Img]) :- getWinnerImg(5, 'AI', Img).
+getWinnerImg(5, 'AI', ['               _   (        __    (     ~->>'|Img]) :- getWinnerImg(6, 'AI', Img).
+getWinnerImg(6, 'AI', ['        ,-----\' |__,_~~___<\'__`)-~__--__-~->> <'|Img]) :- getWinnerImg(7, 'AI', Img).
+getWinnerImg(7, 'AI', ['        | //  : | -__   ~__ o)____)),__ - \'> >-  >'|Img]) :- getWinnerImg(8, 'AI', Img).
+getWinnerImg(8, 'AI', ['        | //  : |- \\_ \\ -\\_\\ -\\ \\ \\ ~\\_  \\ ->> - ,  >>'|Img]) :- getWinnerImg(9, 'AI', Img).
+getWinnerImg(9, 'AI', ['        | //  : |_~_\\ -\\__\\ \\~\'\\ \\ \\, \\__ . -<-  >>'|Img]) :- getWinnerImg(10, 'AI', Img).
+getWinnerImg(10, 'AI', ['        `-----._| `  -__`-- - ~~ -- ` --~> >'|Img]) :- getWinnerImg(11, 'AI', Img).
+getWinnerImg(11, 'AI', ['         _/___\\_    //)_`//  | ||]'|Img]) :- getWinnerImg(12, 'AI', Img).
+getWinnerImg(12, 'AI', ['   _____[_______]_[~~-_ (.L_/  ||'|Img]) :- getWinnerImg(13, 'AI', Img).
+getWinnerImg(13, 'AI', ['  [____________________]\' `\\_,/\'/'|Img]) :- getWinnerImg(14, 'AI', Img).
+getWinnerImg(14, 'AI', ['    ||| /          |||  ,___,\'./'|Img]) :- getWinnerImg(15, 'AI', Img).
+getWinnerImg(15, 'AI', ['    ||| \\          |||,\'______|'|Img]) :- getWinnerImg(16, 'AI', Img).
+getWinnerImg(16, 'AI', ['    ||| /          /|| I==||'|Img]) :- getWinnerImg(17, 'AI', Img).
+getWinnerImg(17, 'AI', ['    ||| \\       __/_||  __||__'|Img]) :- getWinnerImg(18, 'AI', Img).
+getWinnerImg(18, 'AI', ['-----||-/------`-._/||-o--o---o---'|Img]) :- getWinnerImg(19, 'AI', Img).
+getWinnerImg(19, 'AI', ['  ~~~~~\'']).
+
+getWinnerImg(1, 'H', ['                                  .\'\'.'|Img]) :- getWinnerImg(2, 'H', Img).
+getWinnerImg(2, 'H', ['       .\'\'.      .        *\'\'*    :_\\/_:     .'|Img]) :- getWinnerImg(3, 'H', Img).
+getWinnerImg(3, 'H', ['      :_\\/_:   _\\(/_  .:.*_\\/_*   : /\\ :  .\'.:.\'.'|Img]) :- getWinnerImg(4, 'H', Img).
+getWinnerImg(4, 'H', ['  .\'\'.: /\\ :    /)\\   \':\'* /\\ *  : \'..\'.  -=:o:=-'|Img]) :- getWinnerImg(5, 'H', Img).
+getWinnerImg(5, 'H', [' :_\\/_:\'.:::.  | \' *\'\'*    * \'.\\\'/.\'_\\(/_\'.\':\'.\''|Img]) :- getWinnerImg(6, 'H', Img).
+getWinnerImg(6, 'H', [' : /\\ : :::::  =  *_\\/_*     -= o =- /)\\    \'  *'|Img]) :- getWinnerImg(7, 'H', Img).
+getWinnerImg(7, 'H', ['  \'..\'  \':::\' === * /\\ *     .\'/.\\\'.  \' ._____'|Img]) :- getWinnerImg(8, 'H', Img).
+getWinnerImg(8, 'H', ['      *        |   *..*         :       |.   |\' .---"|'|Img]) :- getWinnerImg(9, 'H', Img).
+getWinnerImg(9, 'H', ['        *      |     _           .--\'|  ||   | _|    |'|Img]) :- getWinnerImg(10, 'H', Img).
+getWinnerImg(10, 'H', ['        *      |  .-\'|       __  |   |  |    ||      |'|Img]) :- getWinnerImg(11, 'H', Img).
+getWinnerImg(11, 'H', ['     .-----.   |  |\' |  ||  |  | |   |  |    ||      |'|Img]) :- getWinnerImg(12, 'H', Img).
+getWinnerImg(12, 'H', [' ___\'       \' /"\\ |  \'-."".    \'-\'   \'-.\'    \'`      |____'|Img]) :- getWinnerImg(13, 'H', Img).
+getWinnerImg(13, 'H', ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'|Img]) :- getWinnerImg(14, 'H', Img).
+getWinnerImg(14, 'H', ['  &                    ~-~-~-~-~-~-~-~-~-~   /|'|Img]) :- getWinnerImg(15, 'H', Img).
+getWinnerImg(15, 'H', ['          )      ~-~-~-~-~-~-~-~  /|~       /_|\\'|Img]) :- getWinnerImg(16, 'H', Img).
+getWinnerImg(16, 'H', ['        _-H-__  -~-~-~-~-~-~     /_|\\    -~======-~'|Img]) :- getWinnerImg(17, 'H', Img).
+getWinnerImg(17, 'H', ['~-\\XXXXXXXXXX/~     ~-~-~-~     /__|_\\ ~-~-~-~'|Img]) :- getWinnerImg(18, 'H', Img).
+getWinnerImg(18, 'H', ['~-~-~-~-~-~    ~-~~-~-~-~-~    ========  ~-~-~-~'|Img]) :- getWinnerImg(19, 'H', Img).
+getWinnerImg(19, 'H', ['        The world has not been dominated by AI']).
+
+getWinnerImg(1, Player, ['     _______________'|Img]) :- getWinnerImg(2, Player, Img).
+getWinnerImg(2, Player, ['    |@@@@|     |####|'|Img]) :- getWinnerImg(3, Player, Img).
+getWinnerImg(3, Player, ['    |@@@@|     |####|'|Img]) :- getWinnerImg(4, Player, Img).
+getWinnerImg(4, Player, ['    |@@@@|     |####|'|Img]) :- getWinnerImg(5, Player, Img).
+getWinnerImg(5, Player, ['    \\@@@@|     |####/'|Img]) :- getWinnerImg(6, Player, Img).
+getWinnerImg(6, Player, ['     \\@@@|     |###/'|Img]) :- getWinnerImg(7, Player, Img).
+getWinnerImg(7, Player, ['      `@@|_____|##\''|Img]) :- getWinnerImg(8, Player, Img).
+getWinnerImg(8, Player, ['           (O)'|Img]) :- getWinnerImg(9, Player, Img).
+getWinnerImg(9, Player, ['        .-\'\'\'\'\'-.'|Img]) :- getWinnerImg(10, Player, Img).
+getWinnerImg(10, Player, ['      .\'  * * *  `.'|Img]) :- getWinnerImg(11, Player, Img).
+getWinnerImg(11, Player, ['     :  *       *  :'|Img]) :- getWinnerImg(12, Player, Img).
+getWinnerImg(12, Player, [Str|Img]) :- int_to_char(Player, PlayerStr), atom_concat('    : ~  Player ', PlayerStr, Partial), atom_concat(Partial, ' ~ :', Str), getWinnerImg(13, Player, Img).
+getWinnerImg(13, Player, ['     :  *       *  :'|Img]) :- getWinnerImg(14, Player, Img).
+getWinnerImg(14, Player, ['      `.  * * *  .\''|Img]) :- getWinnerImg(15, Player, Img).
+getWinnerImg(15, _, ['        `-.....-\'']).
+
 % getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line)
 % Gets the N line of the Players characters in the Board Menu Image.
 getBoardMenuPlayerLine(N, Player1, Player2, StartStr, MiddleStr, EndStr, Line) :-
@@ -804,6 +869,65 @@ ____(______(____)______________________________________)____(___________
 |            |    /
 |            |  /
 |____________|/
+*/
+/*
+                                     )
+                            )      ((     (
+                           (        ))     )
+                    )       )      //     (
+               _   (        __    (     ~->>
+        ,-----' |__,_~~___<'__`)-~__--__-~->> <
+        | //  : | -__   ~__ o)____)),__ - '> >-  >
+        | //  : |- \_ \ -\_\ -\ \ \ ~\_  \ ->> - ,  >>
+        | //  : |_~_\ -\__\ \~'\ \ \, \__ . -<-  >>
+        `-----._| `  -__`-- - ~~ -- ` --~> >
+         _/___\_    //)_`//  | ||]
+   _____[_______]_[~~-_ (.L_/  ||
+  [____________________]' `\_,/'/
+    ||| /          |||  ,___,'./
+    ||| \          |||,'______|
+    ||| /          /|| I==||
+    ||| \       __/_||  __||__
+-----||-/------`-._/||-o--o---o---
+  ~~~~~'
+*/
+/*
+                                  .''.
+       .''.      .        *''*    :_\/_:     .
+      :_\/_:   _\(/_  .:.*_\/_*   : /\ :  .'.:.'.
+  .''.: /\ :    /)\   ':'* /\ *  : '..'.  -=:o:=-
+ :_\/_:'.:::.  | ' *''*    * '.\'/.'_\(/_'.':'.'
+ : /\ : :::::  =  *_\/_*     -= o =- /)\    '  *
+  '..'  ':::' === * /\ *     .'/.\'.  ' ._____
+      *        |   *..*         :       |.   |' .---"|
+        *      |     _           .--'|  ||   | _|    |
+        *      |  .-'|       __  |   |  |    ||      |
+     .-----.   |  |' |  ||  |  | |   |  |    ||      |
+ ___'       ' /"\ |  '-."".    '-'   '-.'    '`      |____
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  &                    ~-~-~-~-~-~-~-~-~-~   /|
+          )      ~-~-~-~-~-~-~-~  /|~       /_|\
+        _-H-__  -~-~-~-~-~-~     /_|\    -~======-~
+~-\XXXXXXXXXX/~     ~-~-~-~     /__|_\ ~-~-~-~
+~-~-~-~-~-~    ~-~~-~-~-~-~    ========  ~-~-~-~
+        The world has not been dominated by AI
+*/
+/*
+     _______________
+    |@@@@|     |####|
+    |@@@@|     |####|
+    |@@@@|     |####|
+    \@@@@|     |####/
+     \@@@|     |###/
+      `@@|_____|##'
+           (O)
+        .-'''''-.
+      .'  * * *  `.
+     :  *       *  :
+    : ~  Player N ~ :
+     :  *       *  :
+      `.  * * *  .'
+        `-.....-'
 */
 /*
 PLAYTIME: 15 MINUTES

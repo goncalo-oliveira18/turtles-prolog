@@ -196,10 +196,34 @@ get_player_type_string(3, 'AI1').
 get_player_type_string(4, 'AI2').
 get_player_type_string(5, 'AI3').
 
+winner_screen((_, Player1-Player2, _, _, _, 1, _, _, _, _, _, _, _, _), 1) :-
+    getWinnerImg(Player1, Player2, 1, Img),
+    drawImage(Img),
+    nl,
+    write('Winner: 1'), nl.
+
+winner_screen((_, Player2-Player1, _, _, _, 2, _, _, _, _, _, _, _, _), 1) :-
+    getWinnerImg(Player1, Player2, 1, Img),
+    drawImage(Img),
+    nl,
+    write('Winner: 1'), nl.
+
+winner_screen((_, Player1-Player2, _, _, _, 1, _, _, _, _, _, _, _, _), 2) :-
+    getWinnerImg(Player2, Player1, 2, Img),
+    drawImage(Img),
+    nl,
+    write('Winner: 2'), nl.
+
+winner_screen((_, Player2-Player1, _, _, _, 2, _, _, _, _, _, _, _, _), 2) :-
+    getWinnerImg(Player2, Player1, 2, Img),
+    drawImage(Img),
+    nl,
+    write('Winner: 2'), nl.
+
 % Main game cycle
 game_cycle(GameState):-
     game_over(GameState, Winner), !,
-    write('Winner: '), write(Winner), nl.
+    winner_screen(GameState, Winner).
 
 game_cycle(GameState):-
     level(GameState, Level),
