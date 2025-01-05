@@ -8,15 +8,15 @@
 
 - **Group Designation**: Turtles\_7
 - **Members**:
-  - [Bruno António Braga de Aguiar, up202205619]
-  - [Student Full Name, Student Number]
+  - Bruno António Braga de Aguiar, up202205619
+  - Pedro Gonçalo Mendes Alves de Oliveira, up202208345
 
 ### Contribution
 
 | Member Name | Student Number | Contribution (%) | Tasks Performed          |
 | ----------- | -------------- | ---------------- | ------------------------ |
 | Bruno      | 202205619       | 50     | [Brief Task Description] |
-| [Name]      | [Number]       | 50     | [Brief Task Description] |
+| Pedro      | 202208345       | 50     | [Brief Task Description] |
 
 
 ---
