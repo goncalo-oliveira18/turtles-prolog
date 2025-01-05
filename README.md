@@ -8,17 +8,16 @@
 
 - **Group Designation**: Turtles\_7
 - **Members**:
-  - [Student Full Name, Student Number]
+  - [Bruno António Braga de Aguiar, up202205619]
   - [Student Full Name, Student Number]
 
 ### Contribution
 
 | Member Name | Student Number | Contribution (%) | Tasks Performed          |
 | ----------- | -------------- | ---------------- | ------------------------ |
-| [Name]      | [Number]       | [Percentage]     | [Brief Task Description] |
-| [Name]      | [Number]       | [Percentage]     | [Brief Task Description] |
+| Bruno      | 202205619       | 50     | [Brief Task Description] |
+| [Name]      | [Number]       | 50     | [Brief Task Description] |
 
-*(Ensure the total contribution sums to 100%.)*
 
 ---
 
@@ -28,28 +27,57 @@
 
 - SICStus Prolog 4.9 installed.
 
-### Linux Environment
+### Linux and Windows Environment
 
-1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/).
-2. Clone the repository:
-   ```bash
-   git clone [repository URL]
-   cd [repository folder]
-   ```
-3. Run the game in SICStus Prolog:
-   ```bash
-   sicstus
-   ?- consult('Game.pl').
-   ?- play.
-   ```
+1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/) or these if you are a student of FEUP:
+    ```txt
+    To download SICStus Prolog release 4.9, please visit the following URL:
 
-### Windows Environment
+        http://sicstus.sics.se/sicstus/products4/
 
-1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/).
-2. Download and unzip the repository files.
+    SICStus Prolog is distributed as a self-extracting executable (Windows) resp. a gzipped tar-file (UNIX).  
+
+
+    Your license information for download 'darwin' is as follows:
+
+    Site name:          student.fe.up.pt
+    License code:       6edg-asxr-nobo-bgb5-fz66
+    Expiration date:    permanent
+
+    This information is entered either during installation or by modifying your license information after installation.  This is done by typing the following at a command prompt:
+
+    > splm -i student.fe.up.pt
+    > splm -a sicstus4.9_darwin permanent 6edg-asxr-nobo-bgb5-fz66
+
+
+    Your license information for download 'linux' is as follows:
+
+    Site name:          student.fe.up.pt
+    License code:       4fa3-asxr-nobo-c5bd-t6k2
+    Expiration date:    permanent
+
+    This information is entered either during installation or by modifying your license information after installation.  This is done by typing the following at a command prompt:
+
+    > splm -i student.fe.up.pt
+    > splm -a sicstus4.9_linux permanent 4fa3-asxr-nobo-c5bd-t6k2
+
+
+    Your license information for download 'win32' is as follows:
+
+    Site name:          student.fe.up.pt
+    License code:       a5dg-asxr-nobo-b33p-ue2q
+    Expiration date:    permanent
+
+    This information is entered either during installation or by modifying your license information after installation.  This is done from the 'Settings' menu item in the SICStus application (spwin.exe).
+
+
+    By ordering, you confirm that you have read and agreed to the terms of the SICStus Prolog 4 license agreement applicable for your license; see:
+        http://sicstus.sics.se/license4-academic.html#EXHD
+    ```
+2. Download and unzip the game files.
 3. Open SICStus Prolog and load the game:
-   ```
-   consult('Game.pl').
+   ```prolog
+   consult('Path to src folder/Game.pl').
    play.
    ```
 
@@ -119,15 +147,15 @@ The game state is represented as follows:
 
   - Initial State:
     ```prolog
-    GameState = ([], 'H'-'H', 2, 5, 5, 1, ['1','2','3','4','5'], ['1','2','3','4','5'], 0, 0, 'right', 0, true, [])).
+    GameState = ([], 'H'-'H', 2, 5, 5, 1, ['1','2','3','4','5'], ['1','2','3','4','5'], 0, 0, 'right', 0, true, []).
     ```
   - Intermediate State:
     ```prolog
-    GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 2, 1, 'left', 0, true, [(1,1,1,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)])).
+    GameState = ([(1,1,2,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 2, 1, 'left', 0, true, [(1,1,1,'2',1), (1,1,3,'4',2), (1,2,3,'3',2)]).
     ```
   - Final State:
     ```prolog
-    GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)])).
+    GameState = ([(1,1,2,'4',2), (2,1,1,'3',2)], 'H'-'H', 2, 5, 5, 2, ['3','4'], ['2','5'], 3, 1, 'left', 0, true, [(1,1,5,'2',1), (1,1,2,'4',2), (2,1,1,'3',2)]).
     ```
 
 ### Move Representation
@@ -136,7 +164,7 @@ A move is represented as `(Turtle-MovedTurtle, Type)`, where:
 
 - **Turtle**: Represented as `(L, H, D, Piece, Player)`:
 
-  - **L, H, D**: The length, height, and depth coordinates (X, Y, Z).
+  - **L, H, D**: The length, height, and depth coordinates (X, Y, Z). The coordinate (1, 1, 1) is the left lower front most block.
   - **Piece**: The number of the turtle.
   - **Player**: The player to which the turtle belongs.
 
@@ -148,27 +176,37 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 
 - **Example**:
   ```prolog
-  move(CurrentState, Move, NewState).
+  % move(GameState, Move, NewGameState).
+  move(([], 'H'-'H', 2, 5, 3, 1, ['1','2','3'], ['1','2','3'], 0, 0, 'right', 0, true, []), 
+       ((0, 0, 0, '1', 1)-(1, 1, 1, '1', 1), 'direct'),
+       ([(1, 1, 1, '1', 1)], 'H'-'H', 2, 5, 3, 2, ['2','3'], ['1','2','3'], 0, 0, 'right', 0, true, [])).
   ```
 
 ### User Interaction
 
-- **Menu System**:
+- **Menu System**: The game features different menus tailored for specific purposes:
+
+  - **Start Menu**: Allows players to start the game, read the rules, or quit.
+  - **Player Select Menu**: Enables the selection of player types (Human or AI) and the AI difficulty level.
+  - **Game Configuration Menu**: Provides options to adjust game settings, such as board size, the number of starting turtles, and whether to wait on AI moves. It also displays the selected player types using distinct images for each type.
+  - **In-Game Menu**: Displays the board at each turn and allows players to change the view or select and move a turtle.
+
 - **Input Validation**:
-  - Example:
-    ```prolog
-    validate_move(Input, ValidMove).
-    ```
+
+  - Move selection: The system generates a list of all valid moves for the current game state and the active player. This list is presented to the player as a numbered selection. The only validation required is ensuring that the number selected by the player corresponds to an entry in this list.
+  - Menu navigation: Players input their desired option. The system only checks the first letter of the input to match it with available menu options.
 
 ---
 
 ## Conclusions
 
 - **Summary**: 
-- **Limitations**: 
+- **Limitations**:
+  - Due to the size of the terminal, large boards may be cut off lengthwise, resulting in unusual board displays. This issue cannot be resolved because Prolog does not have access to terminal size information.
+  - In the original game, there is a rule stating that if any board configuration is repeated three times, the game ends in a draw. However, this feature was not implemented for several reasons. Implementing it would require storing the board after each turn, leading to a significant increase in data storage requirements. Furthermore, each turn would necessitate checking all prior game states to determine if the current board configuration had already occurred, resulting in considerable inefficiency. Since this scenario rarely occurs, the potential performance drawbacks outweighed the benefits, and the rule was omitted.
 - **Future Improvements**:
-  - Improvement 1
-  - Improvement 2
+  - Add save and load functionality to allow players to save their progress and resume the game from a file system.
+  - Ensure all menus include a Cancel/Quit option to enhance user flexibility and prevent accidental choices.
 
 ---
 
@@ -183,4 +221,3 @@ List all resources used. For ChatGPT or other tools, include the queries made.
   - "..."
 
 ---
-
