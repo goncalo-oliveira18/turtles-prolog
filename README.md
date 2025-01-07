@@ -1,14 +1,6 @@
 # Turtles
 
-## Group Turtles\_7
-
-## Contribution
-
-| Member Name | Student Number | Contribution (%) | Tasks Performed          |
-| ----------- | -------------- | ---------------- | ------------------------ |
-| Bruno      | 202205619       | 50     | Game Logic, AI, Testing, UI |
-| Pedro      | 202208345       | 50     | Game Logic, AI, Testing, Movements |
-
+A two-player strategy board game in Prolog, with three levels of AI opponents and configurable boards, developed by Bruno Aguiar and Pedro Gonçalo Oliveira for the [Functional and Logic Programming](https://sigarra.up.pt/feup/en/UCURR_GERAL.FICHA_UC_VIEW?pv_ocorrencia_id=541889) course at FEUP (2024/25), graded 20/20.
 
 ---
 
@@ -21,10 +13,10 @@
 ### Linux and Windows Environment
 
 1. Install SICStus Prolog 4.9 by following the instructions on the [official website](https://sicstus.sics.se/) or [these](https://moodle2425.up.pt/mod/page/view.php?id=34886) if you are a student of FEUP.
-2. Download and unzip the game files.
-3. Open SICStus Prolog and load the game:
+2. Clone this repository.
+3. Open SICStus Prolog in the repository folder and load the game:
    ```prolog
-   consult('Path to src folder/Game.pl').
+   consult('src/Game.pl').
    play.
    ```
 
@@ -128,13 +120,13 @@ These moves are processed by the `move/3` predicate, which applies the rules of 
 - **Menu System**: The game features different menus tailored for specific purposes:
 
   - **Start Menu**: Allows players to start the game, read the rules, or quit.
-![Start Menu](/StartMenu_img.png)
+![Start Menu](images/StartMenu_img.png)
   - **Player Select Menu**: Enables the selection of player types (Human or AI) and the AI difficulty level.
-![Start Menu](/PlayerMenu_img.png)
+![Player Select Menu](images/PlayerMenu_img.png)
   - **Game Configuration Menu**: Provides options to adjust game settings, such as board size, the number of starting turtles, and whether to wait on AI moves. It also displays the selected player types using distinct images for each type.
-![Start Menu](/ConfigMenu_img.png)
+![Game Configuration Menu](images/ConfigMenu_img.png)
   - **In-Game Menu**: Displays the board at each turn and allows players to change the view or select and move a turtle.
-![Start Menu](/Game_img.png)
+![In-Game Menu](images/Game_img.png)
 
 - **Input Validation**:
 
